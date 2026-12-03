@@ -4,7 +4,7 @@ import { absoluteUrl } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
-const STATIC = ['/', '/about', '/products', '/brands', '/network', '/partnership', '/representation', '/contact']
+const STATIC = ['/', '/about', '/products', '/network', '/contact']
 
 /** Every public page. Articles are listed only once they are visible on the site. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

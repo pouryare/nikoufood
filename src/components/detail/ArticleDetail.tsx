@@ -6,38 +6,35 @@ import { ButtonLink } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { articlesEnabled, getArticle, getListingPages, getUi, mediaOf } from '@/lib/cms'
 import { formatJalali } from '@/lib/format'
-import { articleLd } from '@/lib/jsonld'
-import { pageMetadata } from '@/lib/seo'
+import { articleLd, breadcrumbLd } from '@/lib/jsonld'
 
-type Params = Promise<{ slug: string }>
-
-export async function generateMetadata({ params }: { params: Params }) {
-  const { slug } = await params
-  const article = await getArticle(slug)
-  if (!article) return {}
-  return pageMetadata({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, meta: article.meta, image: mediaOf(article.coverImage), type: 'article' })
-}
-
-export default async function ArticlePage({ params }: { params: Params }) {
-  const { slug } = await params
+/** The article detail body, rendered by the shared [section]/[slug] route when section === 'articles'. */
+export async function ArticleDetail({ slug }: { slug: string }) {
   if (!(await articlesEnabled())) notFound()
   const [article, ui, listing] = await Promise.all([getArticle(slug), getUi(), getListingPages()])
   if (!article) notFound()
   const cover = mediaOf(article.coverImage)
   const list = listing.articles?.header
 
+  const trail = [
+    { name: list?.eyebrow || list?.title || '', path: '/articles' },
+    { name: article.title, path: `/articles/${article.slug}` },
+  ]
+
   return (
     <>
-      <JsonLd data={articleLd({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, image: cover?.url, publishedAt: article.publishedAt, updatedAt: article.updatedAt })} />
+      <JsonLd
+        data={[
+          articleLd({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, image: cover?.url, publishedAt: article.publishedAt, updatedAt: article.updatedAt }),
+          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
+        ]}
+      />
       <PageHeader
         eyebrow={article.publishedAt ? formatJalali(article.publishedAt) : list?.eyebrow}
         title={article.title}
         intro={article.excerpt}
         homeLabel={ui.common.home}
-        trail={[
-          { name: list?.eyebrow || list?.title || '', path: '/articles' },
-          { name: article.title, path: `/articles/${article.slug}` },
-        ]}
+        trail={trail}
       />
       <article className="pb-24">
         <div className="wrap">

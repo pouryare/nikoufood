@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Payload admin — RTL + the website's own fonts.
+   Loaded by src/app/(payload)/layout.tsx after Payload's own CSS, so these
+   rules win. Fonts point at the same woff2 files the public site uses.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'NK Body CMS';
+  src: url('../../fonts/iranyekanx/IRANYekanXFaNum-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NK Body CMS';
+  src: url('../../fonts/iranyekanx/IRANYekanXFaNum-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NK Display CMS';
+  src: url('../../fonts/peyda/PeydaWebVF.woff2') format('woff2');
+  font-weight: 100 950;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Make the whole admin RTL and apply the site fonts. */
+:root,
+html,
+body {
+  direction: rtl;
+}
+
+body,
+#app,
+#app > *,
+[class*='Payload'],
+[class*='payload'] {
+  font-family: 'NK Body CMS', 'Segoe UI', Tahoma, sans-serif !important;
+}
+
+/* Headings use the display font, like the website. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+[class*='heading'],
+[class*='Heading'],
+[class*='title'],
+[class*='Title'] {
+  font-family: 'NK Display CMS', 'NK Body CMS', 'Segoe UI', Tahoma, sans-serif !important;
+}
+
+/* Left-aligned text → start-aligned (respects RTL). */
+body,
+[class*='text'],
+p,
+label,
+span,
+td,
+th,
+li {
+  text-align: start;
+}
+
+/* The slide-out drawer (nav) sits on the left by default; pin it to the right for RTL. */
+[class*='drawer'],
+[class*='Drawer'],
+[class*='nav'],
+[class*='Nav'] {
+  inset-inline-start: auto !important;
+  inset-inline-end: 0 !important;
+}
+
+/* Inputs and textareas follow the direction too. */
+input,
+textarea,
+select {
+  text-align: start;
+  font-family: inherit !important;
+}

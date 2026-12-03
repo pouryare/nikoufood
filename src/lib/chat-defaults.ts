@@ -26,7 +26,7 @@ export const CHAT_TOPICS: ChatNode[] = [
           {
             question: 'فرم درخواست چه چیزهایی می‌خواهد؟',
             answer: 'فرم عمداً کوتاه است؛ فقط نام، شماره موبایل و استان.',
-            link: { label: 'درخواست نمایندگی', href: '/representation' },
+            link: { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
           },
         ],
       },
@@ -37,7 +37,7 @@ export const CHAT_TOPICS: ChatNode[] = [
           {
             question: 'مراحل همکاری کدام‌اند؟',
             answer: 'چهار گام: ثبت درخواست، بررسی، گفت‌وگو و آغاز همکاری. پس از تأیید، همکاری رسمی آغاز می‌شود.',
-            link: { label: 'درخواست نمایندگی', href: '/representation' },
+            link: { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
           },
         ],
       },
@@ -72,7 +72,7 @@ export const CHAT_TOPICS: ChatNode[] = [
           {
             question: 'برای هر بشقاب چند بسته لازم است؟',
             answer: 'یک بستهٔ تک‌نفره برای هر بشقاب. با محاسبه‌گر نیاز ببینید در ماه چند بسته لازم دارید.',
-            link: { label: 'محاسبهٔ نیاز', href: '/partnership#calculator' },
+            link: { label: 'محاسبهٔ نیاز', href: '/contact#calculator' },
           },
         ],
       },
@@ -84,19 +84,19 @@ export const CHAT_TOPICS: ChatNode[] = [
       {
         question: 'برندهای شما کدام‌اند؟',
         answer: 'آلانیک و پاک‌خواه، برندهای متعلق به مجموعهٔ نیکو اعتماد هستند.',
-        link: { label: 'آشنایی با برندها', href: '/brands' },
+        link: { label: 'آشنایی با برندها', href: '/products' },
       },
     ],
   },
   {
     question: 'قیمت و شرایط خرید چطور است؟',
     answer: 'شرایط تأمین و همکاری به‌صورت اختصاصی اعلام می‌شود.',
-    link: { label: 'درخواست همکاری', href: '/partnership' },
+    link: { label: 'درخواست همکاری', href: '/contact' },
     followUps: [
       {
         question: 'چه کسب‌وکارهایی می‌توانند همکاری کنند؟',
         answer: 'عمده‌فروشان، فروشگاه‌های زنجیره‌ای، هتل‌ها، رستوران‌ها، کترینگ‌ها و مراکز تهیهٔ غذا.',
-        link: { label: 'همکاری با ما', href: '/partnership' },
+        link: { label: 'همکاری با ما', href: '/contact' },
       },
     ],
   },

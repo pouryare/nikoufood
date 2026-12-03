@@ -71,6 +71,8 @@ export const UI_DEFAULTS = {
     fixErrors: 'لطفاً موارد مشخص‌شده را اصلاح کنید.',
   },
   contact: {
+    partnershipTab: 'همکاری با ما',
+    representationTab: 'جذب نمایندگی',
     phone: 'تلفن',
     whatsapp: 'واتساپ',
     telegram: 'تلگرام',

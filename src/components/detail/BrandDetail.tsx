@@ -8,21 +8,11 @@ import { ButtonLink } from '@/components/ui/Button'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getBrand, getListingPages, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
-import { pageMetadata } from '@/lib/seo'
-import { absoluteUrl } from '@/lib/site'
+import { brandLd, breadcrumbLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 
-type Params = Promise<{ slug: string }>
-
-export async function generateMetadata({ params }: { params: Params }) {
-  const { slug } = await params
-  const brand = await getBrand(slug)
-  if (!brand) return {}
-  return pageMetadata({ title: brand.name, description: brand.description || brand.tagline, path: `/brands/${brand.slug}`, meta: brand.meta, image: mediaOf(brand.heroImage) })
-}
-
-export default async function BrandPage({ params }: { params: Params }) {
-  const { slug } = await params
+/** The brand detail body, rendered by the shared [section]/[slug] route when section === 'brands'. */
+export async function BrandDetail({ slug }: { slug: string }) {
   const [brand, settings, ui, listing] = await Promise.all([getBrand(slug), getSiteSettings(), getUi(), getListingPages()])
   if (!brand) notFound()
   const products = await getProducts({ brand: brand.slug })
@@ -31,27 +21,25 @@ export default async function BrandPage({ params }: { params: Params }) {
   const cta = listing.productCta
   const hasStory = brand.story && (brand.story as { root?: { children?: unknown[] } }).root?.children?.length
 
+  const trail = [
+    { name: listing.brands?.header?.eyebrow || listing.brands?.header?.title || '', path: '/products' },
+    { name: brand.name, path: `/brands/${brand.slug}` },
+  ]
+
   return (
     <>
       <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'Brand',
-          name: brand.name,
-          description: brand.description ?? undefined,
-          url: absoluteUrl(`/brands/${brand.slug}`),
-          ...(logo ? { logo: absoluteUrl(logo.url) } : {}),
-        }}
+        data={[
+          brandLd({ name: brand.name, description: brand.description, path: `/brands/${brand.slug}`, logo: logo?.url }),
+          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
+        ]}
       />
       <PageHeader
         eyebrow={brand.tagline || listing.brands?.header?.eyebrow}
         title={brand.name}
         intro={brand.description}
         homeLabel={ui.common.home}
-        trail={[
-          { name: listing.brands?.header?.eyebrow || listing.brands?.header?.title || '', path: '/brands' },
-          { name: brand.name, path: `/brands/${brand.slug}` },
-        ]}
+        trail={trail}
         visual={
           logo || photo ? (
             <div className="pd-stage" data-fills={!logo ? '' : undefined} style={{ aspectRatio: '4 / 3' }} data-reveal>

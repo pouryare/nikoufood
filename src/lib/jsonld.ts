@@ -79,6 +79,48 @@ export function articleLd(input: { title: string; description?: string | null; p
   })
 }
 
+/** The contact / lead page: a simple ContactPage pointing at the organization. */
+export function contactLd(input: { path: string; name?: string | null }): Json {
+  return clean({
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': `${absoluteUrl(input.path)}`,
+    name: input.name ?? undefined,
+    url: absoluteUrl(input.path),
+    mainEntity: { '@id': `${SITE_URL}/#organization` },
+    inLanguage: 'fa-IR',
+  })
+}
+
+/** A brand of the company, with its logo when one is uploaded. */
+export function brandLd(input: { name: string; description?: string | null; path: string; logo?: string | null }): Json {
+  return clean({
+    '@context': 'https://schema.org',
+    '@type': 'Brand',
+    name: input.name,
+    description: input.description ?? undefined,
+    url: absoluteUrl(input.path),
+    ...(input.logo ? { logo: absoluteUrl(input.logo) } : {}),
+  })
+}
+
+/** A listing page (products / articles catalogue): a CollectionPage of items. */
+export function collectionLd(input: { name?: string | null; description?: string | null; path: string; itemPaths: string[] }): Json {
+  return clean({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: input.name ?? undefined,
+    description: input.description ?? undefined,
+    url: absoluteUrl(input.path),
+    inLanguage: 'fa-IR',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: input.itemPaths.map((path, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(path) })),
+    },
+  })
+}
+
 export function faqLd(items: { question: string; answer: string }[]): Json {
   return {
     '@context': 'https://schema.org',

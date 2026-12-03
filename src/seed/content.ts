@@ -40,19 +40,19 @@ export const navigation = {
   header: [
     { label: 'درباره ما', href: '/about' },
     { label: 'محصولات', href: '/products' },
-    { label: 'برندها', href: '/brands' },
+    { label: 'برندها', href: '/products' },
     { label: 'شبکه توزیع', href: '/network' },
-    { label: 'همکاری با ما', href: '/partnership' },
+    { label: 'همکاری با ما', href: '/contact' },
     { label: 'مقالات', href: '/articles' },
     { label: 'تماس با ما', href: '/contact' },
   ],
-  headerCta: { label: 'درخواست نمایندگی', href: '/representation' },
+  headerCta: { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
   footerColumns: [
     {
       title: 'شرکت',
       links: [
         { label: 'درباره ما', href: '/about' },
-        { label: 'برندها', href: '/brands' },
+        { label: 'برندها', href: '/products' },
         { label: 'مقالات', href: '/articles' },
       ],
     },
@@ -68,8 +68,8 @@ export const navigation = {
       title: 'همکاری',
       links: [
         { label: 'شبکهٔ توزیع و نمایندگی', href: '/network' },
-        { label: 'درخواست نمایندگی', href: '/representation' },
-        { label: 'همکاری با ما', href: '/partnership' },
+        { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
+        { label: 'همکاری با ما', href: '/contact' },
       ],
     },
     { title: 'ارتباط', links: [{ label: 'تماس با ما', href: '/contact' }] },
@@ -84,7 +84,7 @@ export const homePage = {
     wordBottom: 'اعتماد',
     subtitle:
       'نیکو اعتماد؛ حدود ۱۵ سال تجربه در تولید و توزیع کره و چربی‌های خوراکی، با پخش مستقیم در تهران و شبکهٔ نمایندگی در سراسر ایران.',
-    primaryCta: { label: 'درخواست نمایندگی', href: '/representation' },
+    primaryCta: { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
     secondaryCta: { label: 'آشنایی با محصولات', href: '/products' },
   },
   film: {
@@ -198,8 +198,8 @@ export const homePage = {
   finalCta: {
     title: 'برای همکاری، از اینجا شروع کنید',
     text: 'چه نماینده و پخش‌کنندهٔ منطقه‌ای باشید، چه عمده‌فروش یا کسب‌وکار غذایی، تیم ما آمادهٔ گفت‌وگوست.',
-    primary: { label: 'درخواست نمایندگی', href: '/representation' },
-    secondary: { label: 'همکاری با ما', href: '/partnership' },
+    primary: { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
+    secondary: { label: 'همکاری با ما', href: '/contact' },
     tertiary: { label: 'تماس با نیکو اعتماد', href: '/contact' },
   },
 }
@@ -248,7 +248,7 @@ export const aboutPage = {
   cta: {
     title: 'با ما همکاری کنید',
     text: 'اگر در شهر یا استان خود توان فروش و توزیع دارید، درخواست نمایندگی ثبت کنید.',
-    primary: { label: 'درخواست نمایندگی', href: '/representation' },
+    primary: { label: 'درخواست نمایندگی', href: '/contact?type=representation' },
   },
 }
 
@@ -380,7 +380,7 @@ export const listingPages = {
     title: 'برای همکاری و تأمین، با ما در تماس باشید',
     text: 'شرایط تأمین و همکاری به‌صورت اختصاصی اعلام می‌شود.',
     primary: { label: 'تماس با نیکو اعتماد', href: '/contact' },
-    secondary: { label: 'همکاری با ما', href: '/partnership' },
+    secondary: { label: 'همکاری با ما', href: '/contact' },
   },
 }
 

@@ -83,7 +83,7 @@ export function BrandSplit({ brands, viewLabel, countLabel }: Props) {
                   />
                 ) : null}
                 <h3 className={brand.logo ? 'text-h2' : 'brand-half-word'}>
-                  <Link href={`/brands/${brand.slug}`} className="brand-half-link">
+                  <Link href={`/products?brand=${brand.slug}`} className="brand-half-link">
                     {brand.name}
                   </Link>
                 </h3>

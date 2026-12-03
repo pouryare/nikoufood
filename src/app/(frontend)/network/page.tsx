@@ -77,7 +77,7 @@ export default async function NetworkPage() {
 
       {chatOn ? <ChatSection place="network" /> : null}
 
-      <CtaBand title={page.cta?.title} text={page.cta?.text} actions={[{ label: page.cta?.label, href: '/representation' }]} />
+      <CtaBand title={page.cta?.title} text={page.cta?.text} actions={[{ label: page.cta?.label, href: '/contact?type=representation' }]} />
     </>
   )
 }

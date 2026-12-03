@@ -64,7 +64,7 @@ export async function FinderSection({ finder, butterStop }: Props) {
           markets={rows}
           products={list}
           emptyText={finder.emptyText || FINDER_TEXTS.emptyText}
-          cta={cta?.label ? { label: cta.label, href: cta.href || '/partnership' } : null}
+          cta={cta?.label ? { label: cta.label, href: cta.href || '/contact' } : null}
           groupLabel={head.title || FINDER_TEXTS.title}
         />
       </div>

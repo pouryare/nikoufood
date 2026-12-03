@@ -40,7 +40,7 @@ type Props = {
 }
 
 /** The Iran coverage map with its info panel: live 3D on capable desktops, a flat animated map everywhere else. */
-export function NetworkMap({ provinces, hubSlug = 'tehran', labels, partners = [], representatives = [], representationHref = '/representation', enable3D = true, colors }: Props) {
+export function NetworkMap({ provinces, hubSlug = 'tehran', labels, partners = [], representatives = [], representationHref = '/contact?type=representation', enable3D = true, colors }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const bySlug = useMemo(() => Object.fromEntries(provinces.map((p) => [p.slug, p])), [provinces])
   const [selected, setSelected] = useState<string>(bySlug[hubSlug] ? hubSlug : (provinces[0]?.slug ?? ''))
