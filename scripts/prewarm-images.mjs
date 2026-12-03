@@ -1,21 +1,26 @@
-// Pre-warm the Next.js image optimizer after a deploy.
+// Warm the caches after a deploy: the page cache (HTML) and the Next.js image optimizer.
 //
-// The first visitor to a cold image pays the AVIF/WebP encode cost and can time out
-// (the "blank photo on first load" report). This script fetches the key pages, extracts
-// every optimizer + media URL from the HTML, and requests each one (for both AVIF and
-// WebP via the Accept header) so they are cached on disk before real traffic arrives.
+// Two problems on a cold server, one script:
+//   1. The first visitor to each page pays the server render (CMS reads + React). This
+//      script GETs every public route so the in-memory + data caches are filled first.
+//   2. The first visitor to a cold image pays the AVIF/WebP encode cost and can time out
+//      (the "blank photo on first load" report). For each warmed page we extract every
+//      optimizer + media URL and request it for both AVIF and WebP (via the Accept header)
+//      so the variants are cached on disk before real traffic arrives.
 //
 // Usage:  node scripts/prewarm-images.mjs [baseUrl]
 //   baseUrl defaults to $SITE_URL or https://nikoufood.ir
 //
-// Safe to run repeatedly: cached images are served instantly.
+// Safe to run repeatedly: cached pages and images are served instantly.
+// Best-effort: a failed route is logged and skipped, never fatal.
 
 const BASE = (process.argv[2] || process.env.SITE_URL || 'https://nikoufood.ir').replace(/\/$/, '')
 
-// Pages whose images are worth warming. Keep small; the home page carries the hero + cards.
-const PAGES = ['/', '/products', '/about', '/network', '/contact']
+// Static routes worth warming. Detail pages (products, brands, articles) are discovered
+// from the sitemap so this list stays small.
+const STATIC_PAGES = ['/', '/about', '/products', '/network', '/contact']
 
-// Accept headers to warm both negotiated formats.
+// Accept headers to warm both negotiated image formats.
 const ACCEPTS = [
   'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
   'image/webp,image/apng,image/*,*/*;q=0.8',
@@ -24,10 +29,27 @@ const ACCEPTS = [
 const CONCURRENCY = 3
 const RETRIES = 2
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
 async function fetchText(url) {
   const res = await fetch(url, { headers: { 'user-agent': 'nikou-prewarm/1.0' } })
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   return res.text()
+}
+
+/** Every <loc> in the sitemap, as absolute URLs. Empty list on any failure. */
+async function sitemapUrls() {
+  try {
+    const xml = await fetchText(`${BASE}/sitemap.xml`)
+    const urls = []
+    const re = /<loc>\s*([^<\s]+)\s*<\/loc>/g
+    let m
+    while ((m = re.exec(xml))) urls.push(new URL(m[1], BASE).toString())
+    return urls
+  } catch (err) {
+    console.warn(`  sitemap: skipped (${err.message})`)
+    return []
+  }
 }
 
 function extractImageUrls(html) {
@@ -50,8 +72,6 @@ function extractImageUrls(html) {
   }
   return [...urls]
 }
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function warm(url, accept) {
   let last = 'ERR'
@@ -81,27 +101,31 @@ async function runPool(items, worker) {
 }
 
 async function main() {
-  console.log(`Pre-warming images for ${BASE}`)
-  const all = new Set()
-  for (const path of PAGES) {
-    try {
-      const html = await fetchText(`${BASE}${path}`)
-      const found = extractImageUrls(html)
-      for (const u of found) all.add(u)
-      console.log(`  ${path}: ${found.length} image URLs`)
-    } catch (err) {
-      console.warn(`  ${path}: skipped (${err.message})`)
-    }
-  }
+  console.log(`Warming caches for ${BASE}`)
 
-  if (all.size === 0) {
-    console.log('No image URLs found; nothing to warm.')
+  // 1. HTML pass: every static route plus everything the sitemap lists (detail pages).
+  const discovered = await sitemapUrls()
+  const routes = [...new Set([...STATIC_PAGES.map((p) => `${BASE}${p}`), ...discovered])]
+  const allImages = new Set()
+  let pagesOk = 0
+  await runPool(routes, async (url) => {
+    try {
+      const html = await fetchText(url)
+      pagesOk++
+      for (const u of extractImageUrls(html)) allImages.add(u)
+    } catch (err) {
+      console.warn(`  page ${url}: skipped (${err.message})`)
+    }
+  })
+  console.log(`  pages: ${pagesOk}/${routes.length} warmed`)
+
+  // 2. Image pass: each URL once per Accept variant.
+  if (allImages.size === 0) {
+    console.log('No image URLs found; page cache warmed only.')
     return
   }
-
-  // Each URL warmed once per Accept variant.
   const jobs = []
-  for (const url of all) for (const accept of ACCEPTS) jobs.push({ url, accept })
+  for (const url of allImages) for (const accept of ACCEPTS) jobs.push({ url, accept })
 
   let done = 0
   let ok = 0
@@ -112,7 +136,7 @@ async function main() {
     if (done % 25 === 0 || done === jobs.length) console.log(`  warmed ${done}/${jobs.length} (${ok} ok)`)
   })
 
-  console.log(`Done. ${ok}/${jobs.length} image variants cached.`)
+  console.log(`Done. ${pagesOk} pages and ${ok}/${jobs.length} image variants cached.`)
 }
 
 main().catch((err) => {

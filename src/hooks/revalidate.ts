@@ -1,5 +1,6 @@
 import { revalidateTag } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from 'payload'
+import { clearCmsSnapshot } from '@/lib/cms-snapshot'
 
 export const CMS_CACHE_TAG = 'cms'
 
@@ -9,6 +10,9 @@ export const CMS_CACHE_TAG = 'cms'
  * where Next.js' cache is not available.
  */
 const purge = () => {
+  // Drop the in-memory layout snapshot first: it is a plain module value, so it
+  // can be cleared even where Next's cache is unavailable (CLI scripts).
+  clearCmsSnapshot()
   try {
     revalidateTag(CMS_CACHE_TAG, { expire: 0 })
   } catch {

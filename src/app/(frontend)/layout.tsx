@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { LogoMark } from '@/components/brand/LogoMark'
 import { Ambience } from '@/components/effects/Ambience'
 import { GoldCursor } from '@/components/effects/GoldCursor'
-import { Holiday } from '@/components/effects/Holiday'
+import { HolidayGate } from '@/components/effects/HolidayGate'
 import { MoltenButtons } from '@/components/effects/MoltenButtons'
 import { StretchTitles } from '@/components/effects/StretchTitles'
 import { Magnetic } from '@/components/effects/Magnetic'
@@ -19,9 +19,9 @@ import { MotionProvider } from '@/components/ui/MotionProvider'
 import { RevealObserver } from '@/components/ui/RevealObserver'
 import { BRAND_MARK_PATH, BRAND_MARK_VIEWBOX } from '@/data/brand-mark'
 import { getChannels } from '@/lib/channels'
+import { getLayoutSnapshot } from '@/lib/cms-snapshot'
 import { effectsOf, musicFilesOf, soundFilesOf } from '@/lib/effects'
-import { activeHoliday } from '@/lib/holidays'
-import { articlesEnabled, getNavigation, getSiteSettings, getTheme, getUi, mediaOf } from '@/lib/cms'
+import { getSiteSettings, getTheme, mediaOf } from '@/lib/cms'
 import { organizationLd, websiteLd } from '@/lib/jsonld'
 import { SITE_URL } from '@/lib/site'
 import { themeToCss } from '@/lib/theme'
@@ -60,13 +60,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [settings, theme, navigation, ui, showArticles] = await Promise.all([
-    getSiteSettings(),
-    getTheme(),
-    getNavigation(),
-    getUi(),
-    articlesEnabled(),
-  ])
+  const { settings, theme, navigation, ui, showArticles } = await getLayoutSnapshot()
   const { style, css } = themeToCss(theme)
   const channels = getChannels(settings, ui)
   const phone = channels.find((c) => c.key === 'phone')
@@ -81,8 +75,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const dockChannels = channels.filter((c) => c.messenger || c.key === 'phone').filter((c) => settings.showWhatsappButton !== false || c.key !== 'whatsapp')
   const uploadedLogo = settings.useUploadedLogo && mediaOf(settings.logoMark)
   const fx = effectsOf(settings)
-  // Pages are rendered per request, so the occasion is checked against today's date in Tehran.
-  const holiday = settings.holidaysEnabled !== false ? activeHoliday(settings.holidays) : null
 
   return (
     <html
@@ -142,9 +134,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             )}
           </PageTransition>
         ) : null}
-        {holiday ? (
-          <Holiday name={holiday.name} greeting={holiday.greeting} look={holiday.look} link={holiday.link} closeLabel={ui.touches.holidayClose} />
-        ) : null}
+        <HolidayGate holidays={settings.holidays} enabled={settings.holidaysEnabled !== false} closeLabel={ui.touches.holidayClose} />
         {fx.magneticButtons ? <Magnetic /> : null}
         {fx.moltenButtons ? <MoltenButtons /> : null}
         {fx.goldCursor ? <GoldCursor labels={{ view: ui.touches.cursorView, drag: ui.touches.cursorDrag }} /> : null}
