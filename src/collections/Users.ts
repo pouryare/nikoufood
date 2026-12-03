@@ -9,6 +9,9 @@ export const Users: CollectionConfig = {
     tokenExpiration: 60 * 60 * 12,
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
+    // API keys let the site be edited programmatically (REST/GraphQL) without a login cookie.
+    // Restricted to admins: only an admin can enable a key, and only admin keys may write.
+    useAPIKey: true,
   },
   access: {
     create: isAdmin,
