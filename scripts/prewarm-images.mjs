@@ -21,7 +21,8 @@ const ACCEPTS = [
   'image/webp,image/apng,image/*,*/*;q=0.8',
 ]
 
-const CONCURRENCY = 6
+const CONCURRENCY = 3
+const RETRIES = 2
 
 async function fetchText(url) {
   const res = await fetch(url, { headers: { 'user-agent': 'nikou-prewarm/1.0' } })
@@ -36,7 +37,11 @@ function extractImageUrls(html) {
   let m
   while ((m = attrRe.exec(html))) {
     for (const part of m[1].split(',')) {
-      const u = part.trim().split(/\s+/)[0]
+      const AMP = String.fromCharCode(38) + 'amp;'
+      const u = part
+        .trim()
+        .split(/\s+/)[0]
+        .split(AMP).join(String.fromCharCode(38))
       if (!u) continue
       if (u.startsWith('/_next/image') || u.startsWith('/api/media/') || u.startsWith('/brand/') || u.startsWith('/home/')) {
         urls.add(new URL(u, BASE).toString())
@@ -46,13 +51,22 @@ function extractImageUrls(html) {
   return [...urls]
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
 async function warm(url, accept) {
-  try {
-    const res = await fetch(url, { headers: { accept, 'user-agent': 'nikou-prewarm/1.0' } })
-    return res.status
-  } catch (err) {
-    return `ERR ${err.message}`
+  let last = 'ERR'
+  for (let attempt = 0; attempt <= RETRIES; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { accept, 'user-agent': 'nikou-prewarm/1.0' } })
+      // Drain the body so the socket is freed for reuse.
+      await res.arrayBuffer().catch(() => {})
+      return res.status
+    } catch (err) {
+      last = `ERR ${err.message}`
+      await sleep(400 * (attempt + 1))
+    }
   }
+  return last
 }
 
 async function runPool(items, worker) {
