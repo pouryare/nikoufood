@@ -1985,6 +1985,12 @@ export interface HomePage {
         }[]
       | null;
   };
+  partnership?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    text?: string | null;
+    enabled?: boolean | null;
+  };
   /**
    * روشن و خاموش کردن کلی آن در تنظیمات سایت › جلوه‌های ویژه است.
    */
