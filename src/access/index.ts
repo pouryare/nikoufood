@@ -8,9 +8,15 @@ export const isLoggedIn: Access = ({ req: { user } }) => Boolean(user)
 
 export const isAdmin: Access = ({ req: { user } }) => roleOf(user)?.role === 'admin'
 
-/** Admins and editors can do everything that is content-related. */
-export const isStaff: Access = ({ req: { user } }) => {
-  const role = roleOf(user)?.role
+/**
+ * Admins and editors can do everything that is content-related.
+ * API-key requests are restricted to admins only (editors must use a normal login),
+ * so a leaked/limited key can never write content.
+ */
+export const isStaff: Access = ({ req }) => {
+  const role = roleOf(req.user)?.role
+  const authStrategy = (req as { authStrategy?: string }).authStrategy
+  if (authStrategy === 'api-key') return role === 'admin'
   return role === 'admin' || role === 'editor'
 }
 
