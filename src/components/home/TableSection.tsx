@@ -1,4 +1,5 @@
 import { ButterRiceToy } from '@/components/fun/ButterRiceToy'
+import { LazyMount } from '@/components/ui/LazyMount'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import {
   getProduct,
@@ -65,17 +66,19 @@ export async function TableSection({ table, butterStop, nooshJan }: Props) {
         </div>
         {table.toy?.enabled !== false ? (
           <div data-reveal className="mt-10">
-            <ButterRiceToy
-              title={table.toy?.title || ui.toys.riceTitle}
-              hint={table.toy?.hint || ui.toys.riceHint}
-              doneText={table.toy?.doneText || ui.toys.riceDone}
-              steps={[ui.toys.riceStep1, ui.toys.riceStep2, ui.toys.riceStep3]}
-              progressLabel={ui.toys.riceProgress}
-              againLabel={ui.toys.again}
-              guideLabel={ui.toys.riceGuide}
-              startLabel={ui.toys.riceStart}
-              closeLabel={ui.toys.riceClose}
-            />
+            <LazyMount minHeight="22rem">
+              <ButterRiceToy
+                title={table.toy?.title || ui.toys.riceTitle}
+                hint={table.toy?.hint || ui.toys.riceHint}
+                doneText={table.toy?.doneText || ui.toys.riceDone}
+                steps={[ui.toys.riceStep1, ui.toys.riceStep2, ui.toys.riceStep3]}
+                progressLabel={ui.toys.riceProgress}
+                againLabel={ui.toys.again}
+                guideLabel={ui.toys.riceGuide}
+                startLabel={ui.toys.riceStart}
+                closeLabel={ui.toys.riceClose}
+              />
+            </LazyMount>
           </div>
         ) : null}
       </div>

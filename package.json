@@ -1,6 +1,6 @@
 {
   "name": "nikoufood",
-  "version": "0.2.22",
+  "version": "0.2.23",
   "private": true,
   "description": "Nikoo Etemad corporate website (Next.js + Payload CMS)",
   "license": "UNLICENSED",
@@ -44,6 +44,14 @@
     "three": "0.187.0",
     "zod": "^4.1.0"
   },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4",
+    "ios_saf >= 16.4",
+    "samsung >= 21"
+  ],
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
     "@tailwindcss/postcss": "4.3.5",

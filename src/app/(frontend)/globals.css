@@ -2258,10 +2258,12 @@ html[data-fx-pour] .pour[data-revealed] {
 }
 .sound-toggle-bars i {
   width: 2px;
-  height: 3px;
+  height: 14px;
   border-radius: 1px;
   background: currentColor;
-  transition: height 0.3s;
+  transform: scaleY(0.214);
+  transform-origin: bottom;
+  transition: transform 0.3s;
 }
 .sound-toggle[data-on] .sound-toggle-bars {
   display: inline-flex;
@@ -2277,10 +2279,10 @@ html[data-fx-pour] .pour[data-revealed] {
 }
 @keyframes sound-bar {
   from {
-    height: 3px;
+    transform: scaleY(0.214);
   }
   to {
-    height: 14px;
+    transform: scaleY(1);
   }
 }
 

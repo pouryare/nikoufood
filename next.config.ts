@@ -16,6 +16,10 @@ const securityHeaders = [
 // Files that rarely change: browsers and Arvan's servers may keep them for 30 days (and show the old copy for one more day while checking for a new one).
 const longCache = [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }]
 
+// Build output under /_next/static is content-hashed: the bytes for a given name never change,
+// so it is safe to cache it for a year and never re-check (immutable).
+const immutableCache = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+
 const nextConfig: NextConfig = {
   // One self-contained server folder: what the Docker image runs on the VPS.
   output: 'standalone',
@@ -36,6 +40,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      { source: '/_next/static/:path*', headers: immutableCache },
       { source: '/brand/:path*', headers: longCache },
       { source: '/home/:path*', headers: longCache },
       { source: '/sounds/:path*', headers: longCache },
