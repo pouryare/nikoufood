@@ -17,6 +17,7 @@
 #   sudo nikou maintenance on|off              # a short "we are updating" page for everyone
 #   sudo nikou secrets list | set KEY | unset KEY
 #   sudo nikou reset-login <email>             # a new random password for an admin account
+#   sudo nikou run <script.ts> [args...]       # run a Payload/Node script in the app's runtime (env auto-loaded)
 #   sudo nikou cdn-ips [--open|--only]         # refresh the firewall from ArvanCloud's address list | open web ports | Arvan only
 #   sudo nikou install --dry-run               # ask the questions and list what would be done; nothing is changed
 #   sudo nikou arvan-dns                       # make the Arvan DNS record of the address (needs the Arvan API key)
@@ -589,6 +590,24 @@ run_tools() {   # run_tools <pnpm-script-or-payload args>: migrate | seed | admi
       admin) ( cd "$dir" && export_env && NODE_OPTIONS=--no-deprecation MEDIA_DIR=$DATA/media runuser -u "$APP_USER" -- env NODE_ENV=production "PATH=$ROOT/current/node/bin:$PATH" "ADMIN_EMAIL=${ADMIN_EMAIL:-}" "ADMIN_PASSWORD=${ADMIN_PASSWORD:-}" "ADMIN_RESET=${ADMIN_RESET:-}" "$node" node_modules/payload/bin.js run src/seed/admin.ts ) ;;
     esac
   fi
+}
+
+# Run an arbitrary Payload/Node script inside the app's own runtime (native) or the tools container (docker).
+# Usage: nikou run <script.ts> [args...]   — env from /etc/nikou/env is loaded automatically.
+run_app_script() {
+  local script=$1; shift || true
+  [ -n "$script" ] || die "usage: nikou run <script.ts> [args...]"
+  if [ "$MODE" = docker ]; then
+    compose run --rm tools pnpm payload run "$script" "$@"
+  else
+    local dir=$ROOT/current/tools node=$ROOT/current/node/bin/node
+    ( cd "$dir" && export_env && NODE_OPTIONS=--no-deprecation MEDIA_DIR=$DATA/media runuser -u "$APP_USER" -- env NODE_ENV=production "PATH=$ROOT/current/node/bin:$PATH" "$node" node_modules/payload/bin.js run "$script" "$@" )
+  fi
+}
+
+cmd_run() {
+  need_root run; load_conf
+  run_app_script "$@"
 }
 
 start_app() {
@@ -1729,7 +1748,7 @@ menu() {
   esac
 }
 
-usage() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; }
 
 main() {
   local cmd=${1:-}
@@ -1758,6 +1777,7 @@ main() {
     arvan-dns) cmd_arvan_dns "$@" ;;
     support-file) cmd_support_file "$@" ;;
     render) cmd_render "$@" ;;
+    run) cmd_run "$@" ;;
     help | -h | --help) usage ;;
     *) warn "unknown command: $cmd"; usage >&2; exit 2 ;;
   esac
