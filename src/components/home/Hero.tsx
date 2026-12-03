@@ -140,17 +140,29 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
               <div aria-hidden className="absolute inset-x-[18%] bottom-[9%] h-[9%] rounded-[100%] bg-black/55 blur-2xl" />
               {image ? (
                 <div className="hero-photo absolute inset-[6%]">
-                  <Image src={image.url} alt={image.alt} fill priority sizes="(max-width: 768px) 80vw, 60svh" className="object-contain drop-shadow-[0_40px_60px_rgb(0_0_0/0.55)]" />
+                  <Image
+                    src={image.url}
+                    alt={image.alt}
+                    fill
+                    priority
+                    fetchPriority="high"
+                    sizes="(max-width: 768px) 80vw, 60svh"
+                    className="object-contain drop-shadow-[0_40px_60px_rgb(0_0_0/0.55)]"
+                  />
                 </div>
               ) : (
                 <>
+                  {/* This still is the LCP element: it must paint on the first frame, so it never
+                      fades in or out and is fetched at the highest priority. The 3D curl fades in
+                      on top of it, so the still simply stays underneath as the fallback. */}
                   <Image
                     src="/brand/butter-curl.webp"
                     alt=""
                     fill
                     priority
+                    fetchPriority="high"
                     sizes="(max-width: 768px) 80vw, 62svh"
-                    className={cn('object-contain transition-opacity duration-700 ease-out', ready3D ? 'opacity-0' : 'opacity-100', !mount3D && 'animate-float-slow')}
+                    className={cn('object-contain', !mount3D && 'animate-float-slow')}
                   />
                   {mount3D ? (
                     <div className={cn('absolute inset-0 transition-opacity duration-700 ease-out', ready3D ? 'opacity-100' : 'opacity-0')}>
