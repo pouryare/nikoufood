@@ -610,6 +610,20 @@ cmd_run() {
   run_app_script "$@"
 }
 
+# Fill the page + image caches after a (re)start so the first real visitor does not pay
+# the cold render/encode. Best-effort and time-bounded: a slow or failed warm-up only
+# logs a warning, it never fails the command that ran it.
+warm_caches() {
+  local url="http://127.0.0.1:$APP_PORT" script="scripts/prewarm-images.mjs"
+  if [ "$MODE" = docker ]; then
+    timeout 300 compose run --rm -e SITE_URL="$url" tools node "$script" "$url" || warn "cache warm-up skipped (it is best-effort)"
+  else
+    local dir=$ROOT/current/tools node=$ROOT/current/node/bin/node
+    [ -f "$dir/$script" ] || { warn "cache warm-up skipped ($script is not in this release)"; return 0; }
+    ( cd "$dir" && timeout 300 "$node" "$script" "$url" ) || warn "cache warm-up skipped (it is best-effort)"
+  fi
+}
+
 start_app() {
   if [ "$MODE" = docker ]; then
     compose up -d --remove-orphans
@@ -1335,6 +1349,7 @@ cmd_upgrade() {
       die "upgrade failed and was rolled back (database changes are not undone)"
     fi
     say "now running $new (before: $old)"
+    warm_caches
   else
     local t v prev; prev=$(current_version)
     t=$(NIKOU_WANT_LATEST=1 find_tarball "${1:-}"); preflight_tarball "$t"; v=$(unpack_release "$t")
@@ -1349,6 +1364,7 @@ cmd_upgrade() {
     fi
     prune_releases
     say "now running $v (before: ${prev:-none})"
+    warm_caches
   fi
 }
 

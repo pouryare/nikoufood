@@ -23,7 +23,8 @@ cp -a public "$OUT/app/public"
 rm -f "$OUT"/app/.env "$OUT"/app/.env.*   # Next copies local .env files into the standalone folder; passwords never go into a release
 
 # 2. The tools that change the database (migrations, starter content, admin account): the source and all packages.
-cp -a package.json pnpm-lock.yaml tsconfig.json src public "$OUT/tools/"
+#    scripts/ rides along so the post-upgrade cache warm-up (prewarm-images.mjs) exists on the server.
+cp -a package.json pnpm-lock.yaml tsconfig.json src public scripts "$OUT/tools/"
 cp -a node_modules "$OUT/tools/node_modules"
 
 # 3. Node itself, so the server's own Node version never matters.
