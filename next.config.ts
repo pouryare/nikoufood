@@ -47,6 +47,16 @@ const nextConfig: NextConfig = {
       { source: '/api/media/file/:path*', headers: longCache },
     ]
   },
+  // The old standalone pages now live as tabs on /contact. A stale link in the CMS
+  // navigation still points at /representation, which 404s (and an RSC prefetch of it
+  // fails on every page load). Resolve both old addresses in a single hop so there is
+  // no dead request and no redirect chain.
+  async redirects() {
+    return [
+      { source: '/representation', destination: '/contact?type=representation', permanent: true },
+      { source: '/partnership', destination: '/contact', permanent: true },
+    ]
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

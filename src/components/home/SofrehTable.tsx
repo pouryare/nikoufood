@@ -145,6 +145,7 @@ export function SofrehTable({ image, dishes, hint, pairLabel, viewLabel, butterD
               className="sofreh-dot"
               aria-pressed={open === i}
               aria-controls="sofreh-card"
+              aria-label={d.name}
               onClick={() => choose(i)}
             >
               <span className="sofreh-name">{d.name}</span>
