@@ -128,6 +128,8 @@ export async function articlesEnabled(): Promise<boolean> {
 /* ---------- small helpers shared by pages ---------- */
 export type { Brand, Product }
 
+type MediaSize = { url?: string | null; width?: number | null; height?: number | null }
+
 export type MediaInfo = {
   url: string
   alt: string
@@ -136,11 +138,23 @@ export type MediaInfo = {
   mimeType?: string
   /** The editor's focal point as a CSS object-position, so a cropped picture keeps its subject in view. */
   focal?: string
+  /** Pre-sized WebP variants Payload made at upload (see Media.imageSizes); use these in cards to skip re-optimizing the original. */
+  cardUrl?: string
+  thumbUrl?: string
 }
 
 export function mediaOf(value: unknown): MediaInfo | null {
   if (!value || typeof value !== 'object') return null
-  const m = value as { url?: string | null; alt?: string; width?: number | null; height?: number | null; mimeType?: string | null; focalX?: number | null; focalY?: number | null }
+  const m = value as {
+    url?: string | null
+    alt?: string
+    width?: number | null
+    height?: number | null
+    mimeType?: string | null
+    focalX?: number | null
+    focalY?: number | null
+    sizes?: { card?: MediaSize; thumb?: MediaSize }
+  }
   if (!m.url) return null
   return {
     url: m.url,
@@ -149,6 +163,8 @@ export function mediaOf(value: unknown): MediaInfo | null {
     height: m.height ?? undefined,
     mimeType: m.mimeType ?? undefined,
     focal: typeof m.focalX === 'number' && typeof m.focalY === 'number' ? `${m.focalX}% ${m.focalY}%` : undefined,
+    cardUrl: m.sizes?.card?.url ?? undefined,
+    thumbUrl: m.sizes?.thumb?.url ?? undefined,
   }
 }
 

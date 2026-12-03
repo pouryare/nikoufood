@@ -1,6 +1,6 @@
 {
   "name": "nikoufood",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "private": true,
   "description": "Nikoo Etemad corporate website (Next.js + Payload CMS)",
   "license": "UNLICENSED",
@@ -17,6 +17,7 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
+    "prewarm": "node scripts/prewarm-images.mjs",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts"
   },
   "dependencies": {

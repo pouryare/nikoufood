@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { LitEdge } from '@/components/effects/LitEdge'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { TiltCard } from '@/components/ui/TiltCard'
+import { BLUR_DATA_URL } from '@/lib/blur'
 import type { MediaInfo } from '@/lib/cms'
 
 export type ProductCardTag = { label: string; icon?: IconName | null }
@@ -34,11 +35,14 @@ export function ProductCard({ product, sizes = '(max-width: 767px) 78vw, (max-wi
           <span aria-hidden className="product-card-halo" />
           {image ? (
             <Image
-              src={image.url}
+              src={image.cardUrl ?? image.url}
               alt={image.alt}
               width={image.width ?? 800}
               height={image.height ?? 800}
               sizes={sizes}
+              placeholder="blur"
+              blurDataURL={BLUR_DATA_URL}
+              loading="lazy"
               className="product-card-image"
               style={fills ? { objectPosition: image.focal } : undefined}
             />
