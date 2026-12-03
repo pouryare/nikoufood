@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { Icon } from '@/components/ui/Icon'
+import { BLUR_DATA_URL } from '@/lib/blur'
 import type { MediaInfo } from '@/lib/cms'
 import { toFa } from '@/lib/format'
 
@@ -28,7 +29,7 @@ export function BrandPlate({ brand, index, viewLabel, countLabel }: Props) {
   return (
     <article className="brand-plate" style={color ? ({ '--brand': color } as CSSProperties) : undefined}>
       {brand.photo ? (
-        <Image src={brand.photo.url} alt="" fill sizes="(max-width: 1023px) 100vw, 42rem" className="brand-plate-photo" style={{ objectPosition: brand.photo.focal }} />
+        <Image src={brand.photo.cardUrl ?? brand.photo.url} alt="" fill sizes="(max-width: 1023px) 100vw, 42rem" placeholder="blur" blurDataURL={BLUR_DATA_URL} className="brand-plate-photo" style={{ objectPosition: brand.photo.focal }} />
       ) : null}
       <span aria-hidden className="brand-plate-ring" />
 
