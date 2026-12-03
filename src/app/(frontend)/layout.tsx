@@ -1,15 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { LogoMark } from '@/components/brand/LogoMark'
-import { Ambience } from '@/components/effects/Ambience'
-import { GoldCursor } from '@/components/effects/GoldCursor'
-import { HolidayGate } from '@/components/effects/HolidayGate'
-import { MoltenButtons } from '@/components/effects/MoltenButtons'
-import { StretchTitles } from '@/components/effects/StretchTitles'
-import { Magnetic } from '@/components/effects/Magnetic'
+import { DeferredEffects } from '@/components/effects/DeferredEffects'
 import { PageTransition } from '@/components/effects/PageTransition'
-import { SmoothScroll } from '@/components/effects/SmoothScroll'
-import { SoundToggle } from '@/components/effects/Sound'
 import { Footer } from '@/components/layout/Footer'
 import { Header, type NavItem } from '@/components/layout/Header'
 import { MessengerDock } from '@/components/layout/MessengerDock'
@@ -104,24 +97,10 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             phone={phone ? { href: phone.href, display: phone.display } : null}
           />
           <main id="main" className="flex-1">
-            {/* The room's light lives inside the page, so the page can lift off the footer and still carry its light. */}
-            <Ambience lamp={fx.lamp} pattern={fx.pattern} grain={fx.grain} />
             {children}
           </main>
           <Footer settings={settings} columns={columns} channels={channels} ui={ui} />
           <MessengerDock channels={dockChannels} label={ui.contact.dockLabel} closeLabel={ui.common.close} />
-          {fx.sound ? (
-            <SoundToggle
-              files={soundFilesOf(settings)}
-              musicFiles={musicFilesOf(settings)}
-              labels={{ on: ui.common.soundOn, off: ui.common.soundOff }}
-              startOn={fx.soundOnAtStart}
-              music={fx.music}
-              micro={fx.microSounds}
-              musicVolume={fx.musicVolume}
-              sfxVolume={fx.sfxVolume}
-            />
-          ) : null}
         </MotionProvider>
         {fx.pageTransition ? (
           <PageTransition>
@@ -134,12 +113,16 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             )}
           </PageTransition>
         ) : null}
-        <HolidayGate holidays={settings.holidays} enabled={settings.holidaysEnabled !== false} closeLabel={ui.touches.holidayClose} />
-        {fx.magneticButtons ? <Magnetic /> : null}
-        {fx.moltenButtons ? <MoltenButtons /> : null}
-        {fx.goldCursor ? <GoldCursor labels={{ view: ui.touches.cursorView, drag: ui.touches.cursorDrag }} /> : null}
-        {fx.stretchyTitles ? <StretchTitles /> : null}
-        {fx.smoothScroll ? <SmoothScroll /> : null}
+        <DeferredEffects
+          fx={fx}
+          soundFiles={soundFilesOf(settings)}
+          musicFiles={musicFilesOf(settings)}
+          soundLabels={{ on: ui.common.soundOn, off: ui.common.soundOff }}
+          cursorLabels={{ view: ui.touches.cursorView, drag: ui.touches.cursorDrag }}
+          holidays={settings.holidays}
+          holidaysEnabled={settings.holidaysEnabled !== false}
+          holidayCloseLabel={ui.touches.holidayClose}
+        />
         <RevealObserver />
         <JsonLd data={[organizationLd(settings), websiteLd(settings)]} />
       </body>
