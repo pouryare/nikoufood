@@ -62,7 +62,9 @@ export function effectsOf(settings: Pick<SiteSetting, 'effects'>): Effects {
     smoothScroll: on(e.smoothScroll),
     sound: on(e.sound),
     soundOnAtStart: on(e.soundOnAtStart),
-    music: on(e.music),
+    // TEMPORARY: background music is disabled until a proper track is chosen.
+    // The sound effects (microSounds + scene loops) stay on. Restore `on(e.music)` to re-enable.
+    music: false,
     microSounds: on(e.microSounds),
     musicVolume: volume(e.musicVolume, 60),
     sfxVolume: volume(e.sfxVolume, 70),

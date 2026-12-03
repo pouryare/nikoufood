@@ -51,7 +51,7 @@ export function BrandPlate({ brand, index, viewLabel, countLabel }: Props) {
           />
         ) : null}
         <h3 className={brand.logo ? 'text-h3' : 'brand-plate-word'}>
-          <Link href={`/brands/${brand.slug}`} className="brand-plate-link">
+          <Link href={`/products?brand=${brand.slug}`} className="brand-plate-link">
             {brand.name}
           </Link>
         </h3>

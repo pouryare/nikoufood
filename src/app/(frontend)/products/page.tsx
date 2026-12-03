@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react'
 import { ProductCard } from '@/components/products/ProductCard'
 import { ProductFilters } from '@/components/products/ProductFilters'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { ButtonLink } from '@/components/ui/Button'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getBrands, getCategories, getFatTypes, getListingPages, getProducts, getSiteSettings, getUi, productPicture, related } from '@/lib/cms'
 import { toFa } from '@/lib/format'
+import { breadcrumbLd, collectionLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/seo'
 import { productTags } from '@/lib/product-tags'
 
@@ -48,14 +50,22 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   ].filter((group) => group.options.length > 1)
   const hasFilter = Boolean(active.category || active.brand || active.type)
 
+  const trail = [{ name: header?.eyebrow || header?.title || '', path: '/products' }]
+
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
+          collectionLd({ name: header?.title, description: header?.intro, path: '/products', itemPaths: products.map((p) => `/products/${p.slug}`) }),
+        ]}
+      />
       <PageHeader
         eyebrow={header?.eyebrow}
         title={header?.title ?? ui.common.viewAll}
         intro={header?.intro}
         homeLabel={ui.common.home}
-        trail={[{ name: header?.eyebrow || header?.title || '', path: '/products' }]}
+        trail={trail}
       />
 
       <section className="pb-24">

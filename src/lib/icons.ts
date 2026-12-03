@@ -41,9 +41,8 @@ export function iconForHref(href?: string | null): IconName | null {
   if (href.startsWith('mailto:')) return 'mail'
   const path = href.replace(/^https?:\/\/[^/]+/, '')
   const rules: [RegExp, IconName][] = [
-    [/^\/representation/, 'handshake'],
-    [/^\/partnership/, 'building'],
-    [/^\/contact/, 'chat'],
+    [/^\/contact\?type=representation/, 'handshake'],
+    [/^\/contact/, 'building'],
     [/^\/products/, 'box'],
     [/^\/brands/, 'award'],
     [/^\/network/, 'map'],

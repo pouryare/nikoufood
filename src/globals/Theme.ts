@@ -16,6 +16,8 @@ export const THEME_COLOR_DEFAULTS = {
   logoTo: '#f412ff',
   success: '#3fb68b',
   error: '#f0616d',
+  // The brand's third colour: a rare accent for badges and alerts only (not CTAs or large surfaces).
+  alert: '#D62832',
 } as const
 
 const color = (name: keyof typeof THEME_COLOR_DEFAULTS, label: string): Field => ({
@@ -46,7 +48,7 @@ export const Theme: GlobalConfig = {
         { type: 'row', fields: [color('textPrimary', 'متن اصلی'), color('textSecondary', 'متن ثانویه'), color('border', 'خطوط')] },
         { type: 'row', fields: [color('primary', 'رنگ اصلی (طلایی کره‌ای)'), color('secondary', 'رنگ دوم'), color('accent', 'رنگ تأکیدی')] },
         { type: 'row', fields: [color('logoFrom', 'گرادیان لوگو: شروع'), color('logoTo', 'گرادیان لوگو: پایان'), color('success', 'موفقیت')] },
-        { type: 'row', fields: [color('error', 'خطا')] },
+        { type: 'row', fields: [color('error', 'خطا'), color('alert', 'رنگ هشدار/برچسب (قرمز — فقط نشان و هشدار)')] },
       ],
     },
     {

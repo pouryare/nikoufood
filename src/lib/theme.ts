@@ -18,6 +18,7 @@ const VARS: Record<keyof typeof THEME_COLOR_DEFAULTS, string> = {
   logoTo: '--nk-logo-to',
   success: '--nk-success',
   error: '--nk-danger',
+  alert: '--nk-alert',
 }
 
 export type ThemeColors = Record<keyof typeof THEME_COLOR_DEFAULTS, string>

@@ -13,27 +13,11 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { calcHeading, calcProduct } from '@/lib/calculator'
 import { getListingPages, getPartnershipPage, getProduct, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
-import { productLd } from '@/lib/jsonld'
-import { pageMetadata } from '@/lib/seo'
+import { breadcrumbLd, productLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 
-type Params = Promise<{ slug: string }>
-
-export async function generateMetadata({ params }: { params: Params }) {
-  const { slug } = await params
-  const [product, settings] = await Promise.all([getProduct(slug), getSiteSettings()])
-  if (!product) return {}
-  return pageMetadata({
-    title: product.name,
-    description: product.shortDescription,
-    path: `/products/${product.slug}`,
-    meta: product.meta,
-    image: productPicture(product, settings).media,
-  })
-}
-
-export default async function ProductPage({ params }: { params: Params }) {
-  const { slug } = await params
+/** The product detail body, rendered by the shared [section]/[slug] route when section === 'products'. */
+export async function ProductDetail({ slug }: { slug: string }) {
   const [product, settings, ui, listing] = await Promise.all([getProduct(slug), getSiteSettings(), getUi(), getListingPages()])
   if (!product) notFound()
 
@@ -59,14 +43,21 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <>
       <JsonLd
-        data={productLd({
-          name: product.name,
-          description: product.shortDescription,
-          path: `/products/${product.slug}`,
-          image: media?.url,
-          brand: brand?.name,
-          category: category?.name,
-        })}
+        data={[
+          productLd({
+            name: product.name,
+            description: product.shortDescription,
+            path: `/products/${product.slug}`,
+            image: media?.url,
+            brand: brand?.name,
+            category: category?.name,
+          }),
+          breadcrumbLd([
+            { name: ui.common.home, path: '/' },
+            { name: listing.products?.header?.eyebrow || listing.products?.header?.title || '', path: '/products' },
+            { name: product.name, path: `/products/${product.slug}` },
+          ]),
+        ]}
       />
       <PageHeader
         eyebrow={[brand?.name, category?.name].filter(Boolean).join(' · ')}
@@ -102,7 +93,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div className="grid gap-12">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3" data-reveal>
               {[
-                { label: ui.products.brand, value: brand?.name, href: brand ? `/brands/${brand.slug}` : undefined },
+                { label: ui.products.brand, value: brand?.name, href: brand ? `/products?brand=${brand.slug}` : undefined },
                 { label: ui.products.category, value: category?.name, href: category ? `/products?category=${category.slug}` : undefined },
                 { label: ui.products.type, value: fatType?.name, href: fatType ? `/products?type=${fatType.slug}` : undefined },
               ]
@@ -199,7 +190,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             {brand ? (
               <div data-reveal>
-                <ButtonLink href={`/brands/${brand.slug}`} variant="outline" icon="arrowLeft">
+                <ButtonLink href={`/products?brand=${brand.slug}`} variant="outline" icon="arrowLeft">
                   {ui.products.viewBrand}: {brand.name}
                 </ButtonLink>
               </div>
@@ -221,7 +212,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div className="wrap">
             <SectionHeading {...calcHeading((await getPartnershipPage()).calculator)} />
             <div className="mt-10" data-reveal>
-              <NeedsCalculator products={[calc]} labels={ui.calculator} sendTo="/partnership" />
+              <NeedsCalculator products={[calc]} labels={ui.calculator} sendTo="/contact" />
             </div>
           </div>
         </section>
