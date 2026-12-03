@@ -8,6 +8,7 @@ import { IntroSection } from '@/components/home/IntroSection'
 import { KitchenDaySection } from '@/components/home/KitchenDaySection'
 import { MeltStep } from '@/components/home/MeltStep'
 import { NetworkSection } from '@/components/home/NetworkSection'
+import { PartnershipSection } from '@/components/home/PartnershipSection'
 import { ProductsSection } from '@/components/home/ProductsSection'
 import { MapMark, SectionMap } from '@/components/home/SectionMap'
 import { SheetStack } from '@/components/home/SheetStack'
@@ -175,6 +176,8 @@ export default async function HomePage() {
         bigWord={trustWord}
         bento={fx.bento}
       />
+      {home.partnership?.enabled !== false ? mark(home.partnership?.eyebrow || home.partnership?.title, 'handshake') : null}
+      <PartnershipSection head={home.partnership ?? {}} />
       {chat.onHome !== false ? mark(chat.eyebrow || CHAT_TEXTS.eyebrow, 'chat') : null}
       <ChatSection place="home" />
       <CtaBand

@@ -283,6 +283,9 @@ export const HomePage = page('home-page', 'صفحه اصلی', [
     }),
     itemsField('items', 'موارد', [text('title', 'عنوان', { required: true }), textarea('text', 'توضیح'), iconField()]),
   ]),
+  sectionHeadField('partnership', 'همکاری و نمایندگی (مخاطبان و مزایا از «همکاری با ما» و شرایط از «جذب نمایندگی» خوانده می‌شود)', [
+    checkbox('enabled', 'نمایش داده شود', true),
+  ]),
   {
     name: 'butter',
     label: 'کرهٔ مسافر (یک تکه کره که با اسکرول از بخشی به بخش دیگر می‌رود)',

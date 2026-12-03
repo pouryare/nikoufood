@@ -7,6 +7,7 @@ import * as migration_20261113_001128_round_five from './20261113_001128_round_f
 import * as migration_20261203_000000_alert_and_contact_tabs from './20261203_000000_alert_and_contact_tabs';
 import * as migration_20261203_010000_users_api_key from './20261203_010000_users_api_key';
 import * as migration_20261203_020000_fix_users_api_key_columns from './20261203_020000_fix_users_api_key_columns';
+import * as migration_20261203_030000_home_partnership_section from './20261203_030000_home_partnership_section';
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20261203_020000_fix_users_api_key_columns.up,
     down: migration_20261203_020000_fix_users_api_key_columns.down,
     name: '20261203_020000_fix_users_api_key_columns',
+  },
+  {
+    up: migration_20261203_030000_home_partnership_section.up,
+    down: migration_20261203_030000_home_partnership_section.down,
+    name: '20261203_030000_home_partnership_section',
   },
 ];
