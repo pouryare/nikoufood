@@ -5,6 +5,7 @@ import * as migration_20261112_040113_section_refresh from './20261112_040113_se
 import * as migration_20261112_211904_round_four from './20261112_211904_round_four';
 import * as migration_20261113_001128_round_five from './20261113_001128_round_five';
 import * as migration_20261203_000000_alert_and_contact_tabs from './20261203_000000_alert_and_contact_tabs';
+import * as migration_20261203_010000_users_api_key from './20261203_010000_users_api_key';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261203_000000_alert_and_contact_tabs.up,
     down: migration_20261203_000000_alert_and_contact_tabs.down,
     name: '20261203_000000_alert_and_contact_tabs',
+  },
+  {
+    up: migration_20261203_010000_users_api_key.up,
+    down: migration_20261203_010000_users_api_key.down,
+    name: '20261203_010000_users_api_key',
   },
 ];
