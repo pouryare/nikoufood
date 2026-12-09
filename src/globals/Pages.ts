@@ -330,6 +330,13 @@ export const AboutPage = page('about-page', 'درباره ما', [
     textarea('text', 'توضیح'),
   ]),
   { name: 'vision', label: 'چشم‌انداز', type: 'group', fields: [text('title', 'تیتر'), textarea('text', 'متن')] },
+  sectionHeadField('board', 'هیئت‌مدیره (عنوان بخش)'),
+  itemsField('boardMembers', 'اعضای هیئت‌مدیره', [
+    text('name', 'نام و نام خانوادگی', { required: true }),
+    text('role', 'سمت (مثلاً «رئیس هیئت‌مدیره»)'),
+    textarea('bio', 'معرفی کوتاه (اختیاری)'),
+    image('photo', 'عکس (عمودی/مربعی بهتر است؛ اگر خالی باشد، حروف اول نام نمایش داده می‌شود)'),
+  ], { admin: { description: 'به هر تعداد که لازم دارید عضو اضافه کنید؛ ترتیب نمایش همان ترتیب این فهرست است. تا وقتی این فهرست خالی باشد، چهار عضو نمونه نمایش داده می‌شوند.' } }),
   cardsField('values', 'ارزش‌ها'),
   { name: 'cta', label: 'دعوت به اقدام', type: 'group', fields: [text('title', 'تیتر'), textarea('text', 'متن'), linkGroup('primary', 'دکمه')] },
 ])

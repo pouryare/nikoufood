@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { BoardSection } from '@/components/about/BoardSection'
 import { BrandMark } from '@/components/about/BrandMark'
 import { StoryChapters } from '@/components/about/StoryChapters'
 import { CmsImage } from '@/components/ui/CmsImage'
@@ -124,6 +125,8 @@ export default async function AboutPage() {
           </div>
         </section>
       ) : null}
+
+      <BoardSection head={about.board} members={about.boardMembers} />
 
       {values.length ? (
         <section className="pb-[clamp(4.5rem,10vw,9.5rem)]">

@@ -2065,6 +2065,20 @@ export interface AboutPage {
     title?: string | null;
     text?: string | null;
   };
+  board?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    text?: string | null;
+  };
+  boardMembers?:
+    | {
+        name: string;
+        role?: string | null;
+        bio?: string | null;
+        photo?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   values?:
     | {
         title: string;
@@ -3327,6 +3341,22 @@ export interface AboutPageSelect<T extends boolean = true> {
     | {
         title?: T;
         text?: T;
+      };
+  board?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+      };
+  boardMembers?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        bio?: T;
+        photo?: T;
+        id?: T;
       };
   values?:
     | T
