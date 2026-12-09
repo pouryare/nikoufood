@@ -105,3 +105,27 @@ test('29 reduced motion: global kill-switch still present', () => {
 test('30 404: gold sheen numerals', () => {
   assert.match(read('src/app/(frontend)/not-found.tsx'), /text-gold-sheen/, '404 sheen missing')
 })
+
+test('hero morph: still melts out as 3D curl melts in + trust word in front', () => {
+  const hero = read('src/components/home/Hero.tsx')
+  assert.match(hero, /hero-still/, 'still melt wrapper missing')
+  assert.match(hero, /hero-curl3d/, '3d curl wrapper missing')
+  assert.match(hero, /hero-trust-3d/, 'trust word 3d tilt missing')
+  assert.match(hero, /hero-word-bottom[^"]*z-20/, 'trust word must sit in front of butter (z-20)')
+  assert.match(css(), /\.hero-still\[data-morphed\]/, 'melt-out state missing')
+  assert.match(css(), /\.hero-curl3d\[data-ready\]/, 'melt-in state missing')
+  assert.match(css(), /\.hero-trust-3d \{[^}]*perspective/, 'trust tilt missing perspective')
+})
+
+test('hero variant: pat geometry + drips + CMS switch + traveller handoff', () => {
+  assert.match(read('src/three/butter.ts'), /createButterPatGeometry/, 'pat geometry missing')
+  const scene = read('src/components/three/ButterHeroScene.tsx')
+  assert.match(scene, /variant/, 'scene variant prop missing')
+  assert.match(scene, /function Pat/, 'Pat component missing')
+  assert.match(scene, /function Drips/, 'Drips component missing')
+  assert.match(scene, /function Puddle/, 'Puddle component missing')
+  assert.match(read('src/globals/Pages.ts'), /butterVariant/, 'CMS select missing')
+  assert.match(read('src/components/home/Hero.tsx'), /butterVariant/, 'Hero threading missing')
+  assert.match(read('src/app/(frontend)/page.tsx'), /patHero/, 'traveller handoff missing')
+  assert.ok(existsSync(path.join(root, 'src/migrations/20261209_010000_hero_butter_variant.ts')), 'migration missing')
+})
