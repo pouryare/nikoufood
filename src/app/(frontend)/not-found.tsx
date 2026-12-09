@@ -9,7 +9,7 @@ export default async function NotFound() {
   return (
     <section className="section-y">
       <div className="wrap mx-auto max-w-2xl text-center">
-        <p aria-hidden className="text-hero text-gold/90">
+        <p aria-hidden className="text-hero text-gold-sheen pour">
           <span data-stretch="">۴۰۴</span>
         </p>
         <h1 className="mt-4 text-h2">{ui.errors.notFoundTitle}</h1>

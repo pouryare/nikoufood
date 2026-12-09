@@ -87,17 +87,19 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
         </ul>
       </nav>
 
-      {tab === 'partnership' ? (
-        <Partnership
-          page={partnership}
-          estimate={estimate}
-          ui={ui}
-          products={products}
-          calculatorOn={settings.needsCalculator !== false}
-        />
-      ) : (
-        <Representation page={representation} ui={ui} provinces={provinces} wanted={params.province} />
-      )}
+      <div key={tab} className="tabwipe">
+        {tab === 'partnership' ? (
+          <Partnership
+            page={partnership}
+            estimate={estimate}
+            ui={ui}
+            products={products}
+            calculatorOn={settings.needsCalculator !== false}
+          />
+        ) : (
+          <Representation page={representation} ui={ui} provinces={provinces} wanted={params.province} />
+        )}
+      </div>
     </>
   )
 }

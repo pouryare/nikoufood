@@ -55,7 +55,7 @@ export function SofrehTable({ image, dishes, hint, pairLabel, viewLabel, butterD
 
   return (
     <div
-      className="sofreh"
+      className="sofreh" data-dishes-dim={open !== null ? '' : undefined}
       style={
         dish
           ? ({ '--cx': `${clampPct(dish.x)}%`, '--cy': `${clampPct(dish.y)}%` } as CSSProperties)

@@ -154,7 +154,7 @@ export function NeedsCalculator({ products, labels, sendTo, messageField = 'part
         <div className="calc-numbers">
           <p>
             <small>{labels.perMonth}</small>
-            <strong>{fa(result.month, digits)}</strong>
+            <strong key={result.month} className="calc-pop">{fa(result.month, digits)}</strong>
             <span>{result.unit}</span>
           </p>
           <p className="calc-day">
