@@ -546,6 +546,7 @@ export function SizesPin({ eyebrow, title, text, bulk, single, butterStop, pictu
     }
     let frame = 0
     let phase = ''
+    let cut = false
     const update = () => {
       frame = 0
       const h = window.innerHeight
@@ -559,6 +560,17 @@ export function SizesPin({ eyebrow, title, text, bulk, single, butterStop, pictu
         sec.dataset.phase = next
       }
       draw(canvas, q, board, edge)
+      // a tiny impact shake the moment the block comes apart (and when it reassembles)
+      const cutNow = q > 0.5
+      if (cutNow !== cut) {
+        cut = cutNow
+        const vis = sec.querySelector<HTMLElement>('.sizes-vis')
+        if (vis) {
+          vis.classList.remove('sizes-shake')
+          void vis.offsetWidth
+          vis.classList.add('sizes-shake')
+        }
+      }
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)

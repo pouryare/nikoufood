@@ -4436,3 +4436,233 @@ html[data-lift] .site-footer {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   WOW polish (v0.2.27) — small completions to existing effects.
+   All motion here is covered by the global reduced-motion kill-switch
+   above and, where pointer-driven, by (hover: hover) guards.
+   ------------------------------------------------------------------ */
+
+/* 1. Hero: a gold pour shimmer behind the still butter until the 3D curl is ready. */
+@keyframes hero-pour {
+  0% { opacity: 0; transform: translateY(-12%) scale(1.04); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(10%) scale(1); }
+}
+.hero-pour {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--nk-gold) 38%, transparent), transparent 72%);
+  animation: hero-pour 1.6s var(--ease-out-expo) both;
+  pointer-events: none;
+}
+
+/* 6. Intro stats: a fill bar under the figure that draws in as the number counts. */
+@keyframes statfill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.stat-bar {
+  display: block;
+  height: 3px;
+  margin-top: 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(to left, var(--nk-gold), color-mix(in oklab, var(--nk-gold) 45%, transparent));
+  transform: scaleX(0);
+  transform-origin: right center;
+}
+.stat[data-revealed] .stat-bar {
+  animation: statfill 1.5s var(--ease-out-expo) calc(var(--i, 0) * 140ms + 250ms) both;
+}
+
+/* 7. Sizes: a tiny impact shake when the block is cut into pats. */
+@keyframes sizes-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(0, 3px, 0); }
+  55% { transform: translate3d(0, -2px, 0); }
+}
+.sizes-vis.sizes-shake canvas {
+  animation: sizes-shake 0.32s var(--ease-out-quart) 1;
+}
+
+/* 8. Showroom on phones: stronger snap + momentum (rail already scrolls). */
+@media (max-width: 767px) {
+  .product-rail {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .product-rail > li {
+    scroll-snap-align: start;
+  }
+}
+
+/* 9. Finder: the chosen row glows gold and sticks. */
+.finder-row[data-on] {
+  background: linear-gradient(to left, color-mix(in oklab, var(--nk-gold) 10%, transparent), transparent 55%);
+  box-shadow: inset 3px 0 0 var(--nk-gold);
+}
+.finder-row[data-on] .finder-name {
+  color: var(--nk-gold);
+}
+
+/* 11. Table: other dishes dim while one is open; open pin pulses once. */
+@keyframes pin-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--nk-gold) 55%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+.sofreh[data-dishes-dim] .sofreh-spot:not([data-open]) {
+  opacity: 0.45;
+  transition: opacity 0.4s var(--ease-out-quart);
+}
+.sofreh-spot[data-open] .sofreh-dot {
+  animation: pin-pulse 1.1s var(--ease-out-expo) 1;
+}
+
+/* 14. Bento: tiles lean slightly toward the cursor (mouse only). */
+@media (hover: hover) and (pointer: fine) {
+  .bento-tile {
+    transition: transform 0.35s var(--ease-out-quart);
+  }
+  .bento-tile:hover {
+    transform: perspective(900px) rotateX(calc((50% - var(--py)) * 0.04)) rotateY(calc((var(--px) - 50%) * 0.04)) translateY(-2px);
+  }
+}
+
+/* 15. Partnership columns: lift + gold edge on hover/focus. */
+.partner-col {
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    border-color 0.45s var(--ease-out-quart),
+    box-shadow 0.45s var(--ease-out-quart);
+}
+.partner-col:hover,
+.partner-col:focus-within {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklab, var(--nk-gold) 50%, transparent);
+  box-shadow: var(--shadow-float);
+}
+
+/* 16. Story chapters: gentle Ken Burns drift on the active chapter image. */
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+.story-image img {
+  animation: kenburns 7s ease-in-out infinite alternate;
+}
+
+/* 17. Board portraits: muted until hovered, then alive in color. */
+.board-photo img {
+  filter: grayscale(38%) sepia(12%);
+  transition:
+    filter 0.6s var(--ease-out-quart),
+    transform 0.9s var(--ease-out-expo);
+}
+.board-card:hover .board-photo img,
+.board-card:focus-within .board-photo img {
+  filter: grayscale(0%) sepia(0%);
+}
+
+/* 19. Product detail: gold reading-progress hairline on the sticky stage. */
+.pd-progress {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--nk-gold);
+  transform-origin: right center;
+  transform: scaleX(0);
+  animation: statfill linear both;
+  animation-timeline: scroll(root block);
+  z-index: 2;
+}
+@supports not (animation-timeline: scroll()) {
+  .pd-progress { transform: scaleX(1); opacity: 0.5; }
+}
+
+/* 20. Calculator: the answer pops when it changes. */
+@keyframes calc-pop {
+  0% { transform: scale(1.07); color: var(--nk-cream); }
+  100% { transform: scale(1); }
+}
+.calc-pop {
+  display: inline-block;
+  animation: calc-pop 0.45s var(--ease-out-expo) 1;
+}
+
+/* 21. Articles: cover slowly zooms; title gets a gold underline sweep. */
+.article-card-cover img {
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.article-card:hover .article-card-cover img,
+.article-card:focus-within .article-card-cover img {
+  transform: scale(1.06);
+}
+.article-card h2 a {
+  background-image: linear-gradient(to left, var(--nk-gold), var(--nk-gold));
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  background-position: right bottom;
+  transition: background-size 0.5s var(--ease-out-expo);
+}
+.article-card h2 a:hover,
+.article-card h2 a:focus-visible {
+  background-size: 100% 2px;
+}
+
+/* 22. Contact tabs: a gold wipe when switching; success check draws itself. */
+@keyframes tabwipe {
+  from { opacity: 0; clip-path: inset(0 0 0 100%); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+.tabwipe {
+  animation: tabwipe 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes checkdraw {
+  to { stroke-dashoffset: 0; }
+}
+.form-success-check {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: checkdraw 0.7s var(--ease-out-expo) 0.15s both;
+}
+
+/* 25. Chrome: footer links draw a gold underline; header reading progress. */
+.footer-link {
+  background-image: linear-gradient(to left, var(--nk-gold), var(--nk-gold));
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: right bottom;
+  transition: background-size 0.45s var(--ease-out-expo);
+}
+.footer-link:hover,
+.footer-link:focus-visible {
+  background-size: 100% 1px;
+}
+.header-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(to left, var(--nk-gold), color-mix(in oklab, var(--nk-gold) 40%, transparent));
+  transform: scaleX(var(--hp, 0));
+  transform-origin: right center;
+}
+
+/* 28. Touch devices: give the kitchen day + pack stages more presence. */
+@media (pointer: coarse) {
+  .kitchen-day-stage,
+  .packhome-stage {
+    min-height: min(72svh, 36rem);
+  }
+}
+
+/* Product gallery (client): main picture crossfades when a thumb is chosen. */
+@keyframes pd-fade {
+  from { opacity: 0; transform: scale(1.015); }
+  to { opacity: 1; transform: scale(1); }
+}
+.pd-main-img {
+  animation: pd-fade 0.45s var(--ease-out-expo) 1;
+}

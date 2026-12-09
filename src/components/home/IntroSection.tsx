@@ -69,6 +69,7 @@ export function IntroSection({ eyebrow, title, text, highlights, cta, wordLight,
                 <dd className="stat-value" data-long={stat.value.trim().length > 5 ? '' : undefined}>
                   {rollingNumbers ? <RollingNumber value={stat.value} /> : <CountUp value={stat.value} className="text-gold-sheen pour" />}
                 </dd>
+                <span aria-hidden className="stat-bar" />
               </div>
             ))}
           </dl>

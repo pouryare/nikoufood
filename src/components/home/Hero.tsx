@@ -113,18 +113,18 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
         <div className="relative flex flex-1 items-center py-4 lg:pb-24">
           <h1 className="hero-words w-full font-display font-black select-none">
             <span className="sr-only">{brandName}: </span>
-            <span className="hero-word hero-word-top animate-fade-up relative z-0 block text-ink" style={delay(80)}>
+            <span className="hero-word hero-word-top animate-fade-up relative z-0 block text-ink" style={delay(40)}>
               <span className="hero-shift block" style={{ '--sx': 26, '--sy': 10, '--px': 9, '--py': -6 } as CSSProperties}>
                 <span data-stretch="">{top}</span>
               </span>
             </span>
             {/* The middle word is the only one in front of the butter, so the butter really sits between the words. */}
-            <span className="hero-word hero-word-middle animate-fade-up relative z-20 block text-ink" style={delay(200)}>
+            <span className="hero-word hero-word-middle animate-fade-up relative z-20 block text-ink" style={delay(120)}>
               <span className="hero-shift hero-front block" style={{ '--sx': -34, '--sy': -8, '--px': -11, '--py': 0 } as CSSProperties}>
                 <span data-stretch="">{middle}</span>
               </span>
             </span>
-            <span className="hero-word hero-word-bottom animate-fade-up relative z-0 block" style={delay(320)}>
+            <span className="hero-word hero-word-bottom animate-fade-up relative z-0 block" style={delay(220)}>
               <span className="hero-shift block" style={{ '--sx': 18, '--sy': -12, '--px': 7, '--py': 8 } as CSSProperties}>
                 <span className="relative inline-block" data-stretch="">
                   <span className="text-gold-sheen pour">{bottom}</span>
@@ -138,6 +138,7 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
           <div className="hero-stage pointer-events-none absolute top-1/2 left-1/2 z-10 aspect-square -translate-x-1/2 -translate-y-1/2">
             <div className="hero-stage-in absolute inset-0">
               <div aria-hidden className="absolute inset-x-[18%] bottom-[9%] h-[9%] rounded-[100%] bg-black/55 blur-2xl" />
+              {!image && !ready3D ? <div aria-hidden className="hero-pour" /> : null}
               {image ? (
                 <div className="hero-photo absolute inset-[6%]">
                   <Image
@@ -186,11 +187,11 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
         {/* On wide screens the text and buttons sit in the two free corners under the words. */}
         <div className="relative z-20 flex flex-col gap-5 pb-8 sm:gap-7 sm:pb-14 lg:absolute lg:inset-x-[clamp(1.25rem,5vw,4rem)] lg:bottom-12 lg:flex-row lg:items-end lg:justify-between lg:pb-0">
           {subtitle ? (
-            <p className="animate-fade-up max-w-[23rem] text-body text-ink/85 lg:text-[1.06rem]" style={delay(520)}>
+            <p className="animate-fade-up max-w-[23rem] text-body text-ink/85 lg:text-[1.06rem]" style={delay(380)}>
               {subtitle}
             </p>
           ) : null}
-          <div className="hero-ctas animate-fade-up flex flex-wrap items-center gap-3" style={delay(640)}>
+          <div className="hero-ctas animate-fade-up flex flex-wrap items-center gap-3" style={delay(480)}>
             {primaryCta?.label ? (
               <ButtonLink href={primaryCta.href} size="lg" className="max-sm:h-12 max-sm:flex-1 max-sm:px-4 max-sm:text-small">
                 {primaryCta.label}

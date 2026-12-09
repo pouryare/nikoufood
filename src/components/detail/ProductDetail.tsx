@@ -1,10 +1,10 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { CSSProperties } from 'react'
 import { NeedsCalculator } from '@/components/products/NeedsCalculator'
 import { PackShowcase } from '@/components/products/PackShowcase'
+import { ProductGallery } from './ProductGallery'
 import { ProductCard } from '@/components/products/ProductCard'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { ButtonLink } from '@/components/ui/Button'
@@ -73,21 +73,9 @@ export async function ProductDetail({ slug }: { slug: string }) {
       <section className="pb-20">
         <div className="wrap pd-grid">
           <div className="pd-sticky">
-            <div className="pd-stage" data-fills={fills ? '' : undefined} data-reveal>
-              {media ? (
-                <Image src={media.url} alt={media.alt || product.name} width={media.width ?? 1000} height={media.height ?? 1000} sizes="(max-width: 1023px) 92vw, 40vw" priority />
-              ) : null}
-              {standIn ? <p className="pd-note">{ui.products.imageSoon}</p> : null}
+            <div data-reveal>
+              <ProductGallery images={[media, ...gallery].filter((m): m is NonNullable<typeof m> => m !== null)} name={product.name} fills={fills} standInNote={standIn ? ui.products.imageSoon : null} />
             </div>
-            {gallery.length ? (
-              <ul className="mt-4 grid grid-cols-4 gap-3">
-                {gallery.map((m) => (
-                  <li key={m.url} className="overflow-hidden rounded-md border border-line">
-                    <Image src={m.url} alt={m.alt || product.name} width={m.width ?? 400} height={m.height ?? 400} sizes="12vw" className="aspect-square w-full object-cover" />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
 
           <div className="grid gap-12">

@@ -29,6 +29,7 @@ export function Header({ brandName, latinName, logo, links, cta, labels, phone }
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
+  const [progress, setProgress] = useState(0)
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -44,6 +45,8 @@ export function Header({ brandName, latinName, logo, links, cta, labels, phone }
       else if (y < last - 6 || y <= 480) setHidden(false)
       last = y
       ticking = false
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0)
     }
     const onScroll = () => {
       if (!ticking) {
@@ -159,6 +162,7 @@ export function Header({ brandName, latinName, logo, links, cta, labels, phone }
               <Icon name={open ? 'close' : 'menu'} size={22} />
             </button>
           </div>
+          <span aria-hidden className="header-progress" style={{ '--hp': progress } as React.CSSProperties} />
         </div>
       </header>
 

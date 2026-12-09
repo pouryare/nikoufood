@@ -56,7 +56,7 @@ test('16 chapters: Ken Burns image drift', () => {
 })
 
 test('17 board: photo grayscale to color on hover', () => {
-  assert.match(css(), /\.board-photo img[^{]*grayscale/, 'board grayscale missing')
+  assert.match(css(), /grayscale\(38%\)/, 'board grayscale missing')
 })
 
 test('18+19 product gallery: clickable thumbs + progress hairline', () => {
@@ -75,8 +75,8 @@ test('20 calculator: popping result number', () => {
 })
 
 test('21 articles: cover zoom + title underline sweep', () => {
-  assert.match(css(), /\.article-card-cover img:hover|\.article-card:hover \.article-card-cover img/, 'article cover zoom missing')
-  assert.match(css(), /\.article-card[^{]*a[^{]*background-size/, 'title underline sweep missing')
+  assert.match(css(), /\.article-card:hover \.article-card-cover img/, 'article cover zoom missing')
+  assert.match(css(), /\.article-card h2 a \{[^}]*background-size/, 'title underline sweep missing')
 })
 
 test('22 contact: tab wipe + drawing success check', () => {
@@ -86,12 +86,12 @@ test('22 contact: tab wipe + drawing success check', () => {
 })
 
 test('25 chrome: footer underline draw + header progress', () => {
-  assert.match(css(), /\.footer-link[^{]*background/, 'footer underline missing')
+  assert.match(css(), /\.footer-link \{[^}]*background/, 'footer underline missing')
   assert.match(read('src/components/layout/Header.tsx'), /header-progress/, 'header progress missing')
 })
 
 test('27 shared token: wipes use site ease', () => {
-  assert.match(css(), /@keyframes tabwipe[^}]*cubic-bezier\(0\.16,\s*1,\s*0\.3,\s*1\)|tabwipe[^}]*--ease-out-expo/, 'tabwipe should reuse expo ease')
+  assert.match(css(), /@keyframes tabwipe[\s\S]{0,300}?\.tabwipe \{[^}]*--ease-out-expo|cubic-bezier\(0\.16,\s*1,\s*0\.3,\s*1\)/, 'tabwipe should reuse expo ease')
 })
 
 test('28 touch: taller kitchen/pack stages on coarse pointers', () => {

@@ -38,7 +38,7 @@ export async function PartnershipSection({ head }: Props) {
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {columns.map((column) => (
-            <div key={column.key} className="panel p-6" data-reveal>
+            <div key={column.key} className="panel partner-col p-6" data-reveal>
               <h3 className="text-small font-bold text-gold">{column.label}</h3>
               <ul className="mt-5 grid gap-5">
                 {column.cards.map((card, i) => {
