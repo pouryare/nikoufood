@@ -1,4 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
@@ -123,3 +124,11 @@ export const BUTTER_MATERIAL = {
 
 /** Resting pose of the hero curl (radians). The static poster is rendered in exactly this pose. */
 export const CURL_REST_ROTATION: [number, number, number] = [0.5, -0.72, 0.2]
+
+/**
+ * The travelling pat as a chunky rounded slab (the hero's `pat` variant).
+ * Built from three's RoundedBoxGeometry so the corners round like real butter.
+ */
+export function createButterPatGeometry(width = 2.2, height = 0.85, depth = 1.5, radius = 0.18): BufferGeometry {
+  return new RoundedBoxGeometry(width, height, depth, 4, radius)
+}

@@ -80,9 +80,12 @@ export default async function HomePage() {
   const fx = effectsOf(settings)
 
   // The travelling butter: which stops are used (all of them until the editor chooses), in page order.
+  // In `pat` hero mode the big 3D pat IS the traveller before its journey, so the small
+  // traveller's hero stop is dropped and its journey starts at the intro instead.
+  const patHero = home.hero?.butterVariant === 'pat'
   const chosenStops = home.butter?.stops?.length ? home.butter.stops : [...BUTTER_STOPS]
   const butterStops = fx.travellingButter
-    ? BUTTER_STOPS.filter((stop) => chosenStops.includes(stop))
+    ? BUTTER_STOPS.filter((stop) => chosenStops.includes(stop) && !(patHero && stop === 'hero'))
     : []
   const stopAt = (name: (typeof BUTTER_STOPS)[number]) => butterStops.includes(name)
 
@@ -199,6 +202,7 @@ export default async function HomePage() {
         primaryCta={hero.primaryCta}
         secondaryCta={hero.secondaryCta}
         image={mediaOf(hero.image)}
+        butterVariant={hero.butterVariant ?? undefined}
         enable3D={settings.enable3D !== false}
         scrollHint={ui.common.scrollHint}
         accentFrom={colors.logoFrom}

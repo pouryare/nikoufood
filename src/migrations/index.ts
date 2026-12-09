@@ -9,6 +9,7 @@ import * as migration_20261203_010000_users_api_key from './20261203_010000_user
 import * as migration_20261203_020000_fix_users_api_key_columns from './20261203_020000_fix_users_api_key_columns';
 import * as migration_20261203_030000_home_partnership_section from './20261203_030000_home_partnership_section';
 import * as migration_20261209_000000_about_board_members from './20261209_000000_about_board_members';
+import * as migration_20261209_010000_hero_butter_variant from './20261209_010000_hero_butter_variant';
 
 export const migrations = [
   {
@@ -65,5 +66,10 @@ export const migrations = [
     up: migration_20261209_000000_about_board_members.up,
     down: migration_20261209_000000_about_board_members.down,
     name: '20261209_000000_about_board_members',
+  },
+  {
+    up: migration_20261209_010000_hero_butter_variant.up,
+    down: migration_20261209_010000_hero_butter_variant.down,
+    name: '20261209_010000_hero_butter_variant',
   },
 ];

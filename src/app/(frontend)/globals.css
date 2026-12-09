@@ -507,6 +507,66 @@
   transform: perspective(900px) rotateY(calc(var(--mx) * 9deg)) rotateX(calc(var(--my) * -7deg));
   transition: transform 0.6s var(--ease-out-quart);
 }
+/* Melt morph: the still butter-curl photo melts away as the 3D curl melts in, so the two
+   shapes never show through each other. Fired once by [data-morphed]/[data-ready] when the
+   3D scene paints its first frame. Individual transform properties keep the wrappers free
+   of the float animation on the still img. */
+.hero-still {
+  transition:
+    opacity 1s var(--ease-out-expo),
+    scale 1s var(--ease-out-expo),
+    rotate 1s var(--ease-out-expo),
+    filter 1s var(--ease-out-expo);
+}
+.hero-still[data-morphed] {
+  opacity: 0;
+  scale: 1.06;
+  rotate: 2deg;
+  filter: blur(8px);
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0s, 0s, 1s;
+}
+.hero-curl3d {
+  opacity: 0;
+  scale: 0.94;
+  translate: 0 12px;
+  filter: blur(6px);
+  transition:
+    opacity 1s var(--ease-out-expo),
+    scale 1s var(--ease-out-expo),
+    translate 1s var(--ease-out-expo),
+    filter 1s var(--ease-out-expo);
+}
+.hero-curl3d[data-ready] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  filter: blur(0);
+}
+/* The gold trust word tilts in 3D against the cursor while the butter leans toward it:
+   word and curl move in opposite directions, so the pair reads as one interaction. */
+.hero-trust-3d {
+  transform: perspective(900px) rotateY(calc(var(--mx) * -7deg)) rotateX(calc(var(--my) * 5deg));
+  transition: transform 0.6s var(--ease-out-quart);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-still,
+  .hero-curl3d,
+  .hero-trust-3d {
+    transition: none;
+  }
+  .hero-still[data-morphed] {
+    scale: none;
+    rotate: none;
+    filter: none;
+  }
+  .hero-curl3d {
+    scale: none;
+    translate: none;
+    filter: none;
+  }
+}
 /* A thin ring in the logo gradient, drawn with a mask so only a 1px line shows. */
 .hero-orbit {
   padding: 1px;

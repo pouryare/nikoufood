@@ -21,6 +21,8 @@ export type HeroProps = {
   secondaryCta?: Cta
   /** A real photo from the CMS replaces the 3D curl when it is set. */
   image?: { url: string; alt: string; width?: number; height?: number } | null
+  /** Which 3D butter the hero shows: the curl, or the travelling pat (CMS switch). */
+  butterVariant?: 'curl' | 'pat'
   enable3D: boolean
   scrollHint: string
   accentFrom: string
@@ -31,7 +33,7 @@ export type HeroProps = {
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
 
-export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondaryCta, image, enable3D, scrollHint, accentFrom, accentTo, butterStop }: HeroProps) {
+export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondaryCta, image, butterVariant, enable3D, scrollHint, accentFrom, accentTo, butterStop }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const pointer = useRef({ x: 0, y: 0 })
   const progress = useRef(0)
@@ -118,15 +120,15 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
                 <span data-stretch="">{top}</span>
               </span>
             </span>
-            {/* The middle word is the only one in front of the butter, so the butter really sits between the words. */}
+            {/* The middle and bottom (gold) words sit in front of the butter, so the butter really sits between the words. */}
             <span className="hero-word hero-word-middle animate-fade-up relative z-20 block text-ink" style={delay(120)}>
               <span className="hero-shift hero-front block" style={{ '--sx': -34, '--sy': -8, '--px': -11, '--py': 0 } as CSSProperties}>
                 <span data-stretch="">{middle}</span>
               </span>
             </span>
-            <span className="hero-word hero-word-bottom animate-fade-up relative z-0 block" style={delay(220)}>
-              <span className="hero-shift block" style={{ '--sx': 18, '--sy': -12, '--px': 7, '--py': 8 } as CSSProperties}>
-                <span className="relative inline-block" data-stretch="">
+            <span className="hero-word hero-word-bottom animate-fade-up relative z-20 block" style={delay(220)}>
+              <span className="hero-shift hero-front block" style={{ '--sx': 30, '--sy': -20, '--px': 10, '--py': 2 } as CSSProperties}>
+                <span className="hero-trust-3d relative inline-block" data-stretch="">
                   <span className="text-gold-sheen pour">{bottom}</span>
                   {butterStop ? <span aria-hidden data-butter-stop="hero" className="butter-stop" style={{ right: '20%', top: '16%' }} /> : null}
                 </span>
@@ -154,24 +156,29 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
               ) : (
                 <>
                   {/* This still is the LCP element: it must paint on the first frame, so it never
-                      fades in or out and is fetched at the highest priority. The 3D curl fades in
-                      on top of it, so the still simply stays underneath as the fallback. */}
-                  <Image
-                    src="/brand/butter-curl.webp"
-                    alt=""
-                    fill
-                    priority
-                    fetchPriority="high"
-                    sizes="(max-width: 768px) 80vw, 62svh"
-                    className={cn('object-contain', !mount3D && 'animate-float-slow')}
-                  />
+                      fades in and is fetched at the highest priority. Once the 3D curl's first
+                      frame is ready it melts away (scale/blur/fade, see .hero-still) while the
+                      curl melts in, so the two shapes never show through each other. If 3D
+                      never becomes ready, the still simply stays as the fallback. */}
+                  <div aria-hidden className="hero-still absolute inset-0" data-morphed={ready3D ? '' : undefined}>
+                    <Image
+                      src="/brand/butter-curl.webp"
+                      alt=""
+                      fill
+                      priority
+                      fetchPriority="high"
+                      sizes="(max-width: 768px) 80vw, 62svh"
+                      className={cn('object-contain', !ready3D && 'animate-float-slow')}
+                    />
+                  </div>
                   {mount3D ? (
-                    <div className={cn('absolute inset-0 transition-opacity duration-700 ease-out', ready3D ? 'opacity-100' : 'opacity-0')}>
+                    <div className="hero-curl3d absolute inset-0" data-ready={ready3D ? '' : undefined}>
                       <ButterHeroScene
                         pointer={pointer}
                         progress={progress}
                         active={active}
                         lowPower={lowPower}
+                        variant={butterVariant}
                         accentFrom={accentFrom}
                         accentTo={accentTo}
                         onReady={() => setReady3D(true)}
