@@ -13,6 +13,8 @@ import * as migration_20261209_010000_hero_butter_variant from './20261209_01000
 import * as migration_20261210_000000_butter_continuous_journey from './20261210_000000_butter_continuous_journey';
 import * as migration_20261210_010000_hero_puddle_show from './20261210_010000_hero_puddle_show';
 
+import * as migration_20261210_020000_home_film_versions from './20261210_020000_home_film_versions';
+
 export const migrations = [
   {
     up: migration_20261111_115438_initial.up,
@@ -83,5 +85,10 @@ export const migrations = [
     name: '20261210_010000_hero_puddle_show',
     up: migration_20261210_010000_hero_puddle_show.up,
     down: migration_20261210_010000_hero_puddle_show.down,
+  },
+  {
+    name: '20261210_020000_home_film_versions',
+    up: migration_20261210_020000_home_film_versions.up,
+    down: migration_20261210_020000_home_film_versions.down,
   },
 ];

@@ -40,6 +40,8 @@ type Props = {
   /** One finished film (optional): replaces the per-scene pictures. */
   film?: { url: string } | null
   filmMobile?: { url: string } | null
+  chapterStarts?: number[]
+  containFilm?: boolean
   scenes: FilmScene[]
 }
 
@@ -167,7 +169,7 @@ const useMotionAllowed = () =>
  * A scene is a whole view (a step both butters share) or split in two (plant | animal).
  * Without JavaScript, or when the visitor asks for less motion, the same content is a plain list.
  */
-export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, film, filmMobile, scenes }: Props) {
+export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, film, filmMobile, scenes, chapterStarts, containFilm }: Props) {
   const rootRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const bakedRef = useRef<HTMLVideoElement>(null)
@@ -189,7 +191,14 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
 
   const render = useCallback(
     (p: number) => {
-      const x = p * count
+      let x = p * count
+      if (chapterStarts) {
+        const next = chapterStarts.findIndex((start) => start > p)
+        const index = next === -1 ? count - 1 : next - 1
+        const start = chapterStarts[index]
+        const end = chapterStarts[index + 1] ?? 1
+        x = index + clamp((p - start) / (end - start))
+      }
       const scrub = (video: HTMLVideoElement, k: number) => {
         if (video.preload !== 'auto') video.preload = 'auto'
         if (video.readyState < 1 || !Number.isFinite(video.duration)) return
@@ -211,11 +220,11 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
       if (bakedRef.current) scrub(bakedRef.current, p)
       rootRef.current?.style.setProperty('--path', Math.min(1, (x + 0.5) / count).toFixed(4))
       setCurrent((prev) => {
-        const next = Math.min(count - 1, Math.max(0, Math.floor(x + CHANGE / 2)))
+        const next = Math.min(count - 1, Math.max(0, Math.floor(x + (chapterStarts ? 0 : CHANGE / 2))))
         return next === prev ? prev : next
       })
     },
-    [count],
+    [count, chapterStarts],
   )
 
   useGSAP(
@@ -267,6 +276,7 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
       data-mood="film"
       data-mode={pinned ? 'pinned' : 'list'}
       data-baked={baked ? '' : undefined}
+      data-contain-film={containFilm ? '' : undefined}
       aria-labelledby="film-title"
       style={{ '--scenes': count } as CSSProperties}
     >

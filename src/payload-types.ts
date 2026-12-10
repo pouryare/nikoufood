@@ -679,6 +679,10 @@ export interface User {
   role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -1103,6 +1107,10 @@ export interface UsersSelect<T extends boolean = true> {
   role?: T;
   updatedAt?: T;
   createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
@@ -1417,6 +1425,10 @@ export interface Theme {
      * کد رنگ مثل #E3B04B
      */
     error?: string | null;
+    /**
+     * کد رنگ مثل #E3B04B
+     */
+    alert?: string | null;
   };
   /**
    * به‌صورت پیش‌فرض ایران‌یکان و پیدا از خود پروژه بارگذاری می‌شوند. برای تغییر، فایل woff2 را در بخش «فونت‌ها» آپلود و اینجا انتخاب کنید.
@@ -1543,6 +1555,8 @@ export interface UiText {
     fixErrors?: string | null;
   };
   contact?: {
+    partnershipTab?: string | null;
+    representationTab?: string | null;
     phone?: string | null;
     whatsapp?: string | null;
     telegram?: string | null;
@@ -1680,6 +1694,39 @@ export interface HomePage {
    */
   film?: {
     enabled?: boolean | null;
+    activeVersion?: ('original' | 'first' | 'second') | null;
+    first?: {
+      title?: string | null;
+      intro?: string | null;
+      video?: (number | null) | Media;
+      videoMobile?: (number | null) | Media;
+      chapters?:
+        | {
+            label: string;
+            /**
+             * بخش اول از صفر شروع می‌شود. درصدها را به ترتیب وارد کنید. برای بخش‌های هم‌اندازه، درصدها را خالی بگذارید.
+             */
+            startPercent?: number | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    second?: {
+      title?: string | null;
+      intro?: string | null;
+      video?: (number | null) | Media;
+      videoMobile?: (number | null) | Media;
+      chapters?:
+        | {
+            label: string;
+            /**
+             * بخش اول از صفر شروع می‌شود. درصدها را به ترتیب وارد کنید. برای بخش‌های هم‌اندازه، درصدها را خالی بگذارید.
+             */
+            startPercent?: number | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
     eyebrow?: string | null;
     title?: string | null;
     intro?: string | null;
@@ -2004,9 +2051,21 @@ export interface HomePage {
    */
   butter?: {
     stops?: ('hero' | 'intro' | 'sizes' | 'finder' | 'table')[] | null;
+    /**
+     * وقتی روشن است، همان قطعهٔ کرهٔ بخش اول (قالب سه‌بعدی) با اسکرول کم‌کم کوچک می‌شود و کرهٔ مسافر از همان‌جا — در همان اندازه و زاویه — سفرش را به سمت بخش معرفی ادامه می‌دهد؛ بدون اینکه دو کره هم‌زمان دیده شوند. حرکت از نیمهٔ بخش اول شروع می‌شود و با اسکرول برگشت، دقیقاً برعکس برمی‌گردد.
+     */
     continuousJourney?: boolean | null;
+    /**
+     * هنگام سفر بین بخش اول و معرفی، کره روی محتوا چطور رفتار کند. «کناره» همیشه در حاشیهٔ کناری و روی همه‌چیز است؛ «فقط فضای خالی» روی پس‌زمینهٔ خالی می‌لغزد و از روی متن و تصویر رد نمی‌شود؛ «پشت محتوا» هنگام عبور از بخش‌ها پشت محتوا پنهان می‌شود؛ «روح» روی محتوا نیمه‌شفاف می‌شود.
+     */
     overlapMode?: ('gutter' | 'emptyOnly' | 'behind' | 'ghost') | null;
+    /**
+     * بین خروج از بخش اول و رسیدن به بخش معرفی، کره دیده شود یا نه. «همیشه روی صفحه»: قطعه در کل مسیر روی صفحه شناور است. «فقط در بخش اول»: بعد از بخش اول ناپدید می‌شود و درست قبل از معرفی برمی‌گردد. «نخ طلایی»: بین راه فقط نخ نشان داده می‌شود و قطعه نزدیک معرفی ظاهر می‌شود.
+     */
     gapMode?: ('overlay' | 'heroOnly' | 'thread') | null;
+    /**
+     * وقتی شکل بخش اول روی «پیچ‌خورده» است، سفر پیوسته چطور باشد. «حلقه در قالب ذوب می‌شود»: حلقه در مسیر سفر به قالب تبدیل می‌شود و سفر با قالب ادامه پیدا می‌کند. «بدون سفر پیوسته»: کرهٔ حلقه‌ای در بخش اول می‌ماند و کرهٔ مسافر مثل قبل از معرفی شروع می‌شود.
+     */
     curlJourney?: ('morphToPat' | 'off') | null;
   };
   finalCta?: {
@@ -2082,6 +2141,9 @@ export interface AboutPage {
     title?: string | null;
     text?: string | null;
   };
+  /**
+   * به هر تعداد که لازم دارید عضو اضافه کنید؛ ترتیب نمایش همان ترتیب این فهرست است. تا وقتی این فهرست خالی باشد، چهار عضو نمونه نمایش داده می‌شوند.
+   */
   boardMembers?:
     | {
         name: string;
@@ -2800,6 +2862,7 @@ export interface ThemeSelect<T extends boolean = true> {
         logoTo?: T;
         success?: T;
         error?: T;
+        alert?: T;
       };
   fonts?:
     | T
@@ -2929,6 +2992,8 @@ export interface UiTextsSelect<T extends boolean = true> {
   contact?:
     | T
     | {
+        partnershipTab?: T;
+        representationTab?: T;
         phone?: T;
         whatsapp?: T;
         telegram?: T;
@@ -3067,6 +3132,37 @@ export interface HomePageSelect<T extends boolean = true> {
     | T
     | {
         enabled?: T;
+        activeVersion?: T;
+        first?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              video?: T;
+              videoMobile?: T;
+              chapters?:
+                | T
+                | {
+                    label?: T;
+                    startPercent?: T;
+                    id?: T;
+                  };
+            };
+        second?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              video?: T;
+              videoMobile?: T;
+              chapters?:
+                | T
+                | {
+                    label?: T;
+                    startPercent?: T;
+                    id?: T;
+                  };
+            };
         eyebrow?: T;
         title?: T;
         intro?: T;
@@ -3281,7 +3377,15 @@ export interface HomePageSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  butter? :
+  partnership?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        text?: T;
+        enabled?: T;
+      };
+  butter?:
     | T
     | {
         stops?: T;

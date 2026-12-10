@@ -44,6 +44,15 @@ export default async function HomePage() {
   const colors = themeColors(theme)
   const hero = home.hero ?? {}
   const film = home.film ?? {}
+  const variant = film.activeVersion === 'first' ? film.first : film.activeVersion === 'second' ? film.second : null
+  const variantVideo = mediaOf(variant?.video)
+  const variantMobile = mediaOf(variant?.videoMobile)
+  const chapters = (variant?.chapters ?? []).filter((chapter) => chapter.label.trim())
+  const useVariant = Boolean((variantVideo || variantMobile) && chapters.length)
+  const starts = chapters.map((chapter) => (chapter.startPercent ?? -100) / 100)
+  const chapterStarts = useVariant && starts[0] === 0 && starts.every((start, i) => start < 1 && (i === 0 || start > starts[i - 1]))
+    ? starts
+    : undefined
 
   const side = (
     value: NonNullable<NonNullable<typeof film.scenes>[number]['single']> | undefined,
@@ -60,7 +69,9 @@ export default async function HomePage() {
       art: isFilmArt(value?.art) ? value.art : null,
     }
   }
-  const scenes: FilmScene[] = (film.scenes ?? []).map((scene) => {
+  const scenes: FilmScene[] = useVariant
+    ? chapters.map((chapter) => ({ layout: 'single', kicker: chapter.label, side: {} }))
+    : (film.scenes ?? []).map((scene) => {
     const sound = scene.sound && scene.sound !== 'none' ? scene.sound : null
     return scene.layout === 'split'
       ? {
@@ -72,8 +83,9 @@ export default async function HomePage() {
         }
       : { layout: 'single', kicker: scene.kicker, sound, side: side(scene.single) }
   })
-  const filmVideo = mediaOf(film.video)
-  const filmVideoMobile = mediaOf(film.videoMobile)
+  const filmVideo = useVariant ? variantVideo : mediaOf(film.video)
+  const filmVideoMobile = useVariant ? variantMobile : mediaOf(film.videoMobile)
+  const filmTitle = useVariant ? variant?.title : film.title
   const melt = home.melt ?? {}
   const meltVideo = mediaOf(melt.video) ?? mediaOf(melt.videoMobile)
   const meltVideoMobile = mediaOf(melt.videoMobile)
@@ -233,16 +245,18 @@ export default async function HomePage() {
       ) : null}
       {film.enabled !== false && scenes.length > 0 ? (
         <div data-butter-hide="">
-          {mark(film.eyebrow || film.title, 'leaf')}
+          {mark(useVariant ? filmTitle : film.eyebrow || filmTitle, 'leaf')}
           <OriginFilm
-            eyebrow={film.eyebrow}
-            title={film.title}
-            intro={film.intro}
+            eyebrow={useVariant ? undefined : film.eyebrow}
+            title={filmTitle}
+            intro={useVariant ? variant?.intro : film.intro}
             plantLabel={film.plantLabel}
             animalLabel={film.animalLabel}
             film={filmVideo ? { url: filmVideo.url } : null}
             filmMobile={filmVideoMobile ? { url: filmVideoMobile.url } : null}
             scenes={scenes}
+            chapterStarts={chapterStarts}
+            containFilm={useVariant}
           />
         </div>
       ) : null}
