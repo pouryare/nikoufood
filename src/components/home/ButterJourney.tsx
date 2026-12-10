@@ -32,6 +32,10 @@ type Stop = {
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const smooth01 = (a: number, b: number, x: number) => {
+  const t = clamp((x - a) / (b - a))
+  return t * t * (3 - 2 * t)
+}
 
 /** A closed path through the points with every corner rounded by r (butter has no sharp corners). */
 const roundPoly = (pts: [number, number][], r: number) => {
@@ -65,7 +69,10 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
  * tuck away over the film, the showroom or a sheet that covers it.
  * Stops are marked in the page with `data-butter-stop`; which ones are used is chosen in the CMS. Visitors who prefer less motion never see it.
  */
-export function ButterJourney({ stops: enabled, tuckAway = false }: { stops: string[]; tuckAway?: boolean }) {
+export type ButterOverlapMode = 'gutter' | 'emptyOnly' | 'behind' | 'ghost'
+export type ButterGapMode = 'overlay' | 'heroOnly' | 'thread'
+
+export function ButterJourney({ stops: enabled, tuckAway = false, continuous = false, overlapMode = 'gutter', gapMode = 'overlay', curlOrigin = false }: { stops: string[]; tuckAway?: boolean; continuous?: boolean; overlapMode?: ButterOverlapMode; gapMode?: ButterGapMode; curlOrigin?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -76,6 +83,10 @@ export function ButterJourney({ stops: enabled, tuckAway = false }: { stops: str
 
     let stops: Stop[] = []
     let hides: HTMLElement[] = []
+    let gapZones: HTMLElement[] = []
+    let heroEl: HTMLElement | null = null
+    let heroStage: HTMLElement | null = null
+    let introAnchor: HTMLElement | null = null
     const collect = () => {
       stops = Array.from(document.querySelectorAll<HTMLElement>('[data-butter-stop]'))
         .filter((el) => enabled.includes(el.dataset.butterStop ?? '') && el.offsetParent !== null)
@@ -98,6 +109,10 @@ export function ButterJourney({ stops: enabled, tuckAway = false }: { stops: str
           }
         })
       hides = tuckAway ? Array.from(document.querySelectorAll<HTMLElement>('[data-butter-hide]')) : []
+      gapZones = continuous ? Array.from(document.querySelectorAll<HTMLElement>('[data-butter-hide]')) : []
+      heroEl = document.querySelector<HTMLElement>('[data-mood="hero"]')
+      heroStage = document.querySelector<HTMLElement>('.hero-stage')
+      introAnchor = document.querySelector<HTMLElement>('[data-butter-stop="intro"]')
       tb.toggleAttribute('data-off', stops.length === 0)
     }
 
@@ -137,6 +152,88 @@ export function ButterJourney({ stops: enabled, tuckAway = false }: { stops: str
         if (!a.pin) {
           a.D = Math.min(a.D, Math.max(a.S, b.S - 0.3 * h))
           a.leave = { x: a.arrive.x, y: line - (a.D - a.S) }
+        }
+      }
+      // Continuous journey: one butter from the hero to the intro stop. The big 3D butter does not
+      // travel on screen (it lives in the hero canvas); this element starts pixel-matched over it,
+      // arcs to the RTL reading-start lane after half the hero has scrolled away (lazy start),
+      // shrinks (with a melt slump and a lean into the curve) and lands exactly at the intro stop
+      // at traveller size — then the normal stop-to-stop journey takes over. Fully scrubbed by
+      // scroll, so scrolling back up retraces the same arc into the hero.
+      if (continuous && heroEl && introAnchor && heroStage) {
+        const introStop = stops.find((st) => st.name === 'intro')
+        const heroRect = heroEl.getBoundingClientRect()
+        const stageRect = heroStage.getBoundingClientRect()
+        const heroTopDoc = heroRect.top + s
+        const introRect = introAnchor.getBoundingClientRect()
+        const introS = introStop ? introStop.S : introRect.top + s - line
+        const start = heroTopDoc + heroEl.offsetHeight * 0.5
+        if (s < introS) {
+          const t = clamp((s - start) / Math.max(1, introS - start))
+          const te = t * t * (3 - 2 * t)
+          const laneInset = overlapMode === 'emptyOnly' ? Math.min(64, Math.max(26, w * 0.055)) : w < 640 ? 16 : 30
+          const laneX = w - laneInset
+          const p0 = { x: stageRect.left + stageRect.width / 2, y: stageRect.top + s + stageRect.height * 0.62 }
+          const p3 = { x: introStop ? introStop.arrive.x : introRect.left, y: introRect.top + s + line - introRect.top }
+          const p1 = { x: laneX, y: p0.y - heroEl.offsetHeight * 0.05 }
+          const p2 = { x: laneX, y: p3.y - h * 0.5 }
+          const u = 1 - te
+          const bx = u * u * u * p0.x + 3 * u * u * te * p1.x + 3 * u * te * te * p2.x + te * te * te * p3.x
+          const byDoc = u * u * u * p0.y + 3 * u * u * te * p1.y + 3 * u * te * te * p2.y + te * te * te * p3.y
+          const heroBottom = heroTopDoc + heroEl.offsetHeight
+          const overGap = s > heroBottom && t <= 0.9
+          let vis = true
+          let ghost = false
+          let fade = 1
+          if (gapMode === 'heroOnly') {
+            vis = t > 0.9
+            fade = smooth01(0.9, 1, t)
+          } else if (gapMode === 'thread') {
+            vis = t > 0.9 || overGap
+            ghost = overGap
+            fade = t > 0.9 ? smooth01(0.9, 1, t) : 1
+          }
+          // Curl origin: the travelling pat only appears mid-arc (the curl melts into it).
+          if (curlOrigin && t < 0.55) {
+            vis = false
+          } else if (curlOrigin) {
+            fade = Math.min(fade, smooth01(0.55, 0.75, t))
+          }
+          let op = vis ? fade : 0
+          if (vis && overGap && gapZones.length) {
+            const inZone = gapZones.some((el) => {
+              const r = el.getBoundingClientRect()
+              return r.top < byDoc - s && r.bottom > byDoc - s
+            })
+            if (inZone && overlapMode === 'behind') op = 0
+            else if (inZone && overlapMode === 'ghost') ghost = true
+          }
+          if (ghost) op = Math.min(op, 0.35)
+          // Takeover crossfade (pat origin): the SVG pat must not sit on top of the
+          // still-full-size 3D pat at rest — it fades in exactly while the 3D pat
+          // shrinks away (hero progress 0.5→0.85, the scene's handoff window).
+          if (!curlOrigin && vis) {
+            const heroP = clamp(s / Math.max(1, heroEl.offsetHeight))
+            op *= smooth01(0.5, 0.85, heroP)
+          }
+          const scale0 = clamp(stageRect.width / 150, 2.2, 6) * (w < 640 ? 0.8 : 1)
+          const slump = Math.sin(Math.PI * te)
+          let scale = scale0 + (1 - scale0) * te
+          if (ghost) scale *= 0.5
+          if (gapMode !== 'overlay' && t < 0.9) fade = Math.max(fade, 0.4)
+          const introRot = introStop ? introStop.rest.rot : 14
+          const rot = introRot * te + 13 * slump
+          const halfC = ((inner.offsetWidth || 60) / 2) * scale
+          const cx = clamp(bx, halfC + 6, w - halfC - 6)
+          tb.style.transform = `translate3d(${cx.toFixed(1)}px, ${(byDoc - s).toFixed(1)}px, 0)`
+          inner.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${(scale * (1 + slump * 0.18)).toFixed(3)}, ${(scale * (1 - slump * 0.22)).toFixed(3)})`
+          inner.style.opacity = op.toFixed(3)
+          tb.style.setProperty('--sh', (1 - slump * 0.6).toFixed(3))
+          tb.style.setProperty('--melt', '0')
+          tb.toggleAttribute('data-hidden', !vis)
+          lastKey = 'c'
+          lastS = s
+          return
         }
       }
       const first = stops[0]
@@ -245,7 +342,7 @@ export function ButterJourney({ stops: enabled, tuckAway = false }: { stops: str
       window.clearTimeout(timer)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [enabled, tuckAway])
+  }, [enabled, tuckAway, continuous, overlapMode, gapMode, curlOrigin])
 
   return (
     <div ref={ref} aria-hidden className="tb">
