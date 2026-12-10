@@ -21,7 +21,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 
 // The two former pages (partnership + representation) now live here as two tabs.
 // `?type=` picks the tab; anything other than "representation" falls back to "partnership".
-type Search = Promise<{ type?: string; province?: string; estimate?: string | string[] }>
+type Search = Promise<{ type?: string; province?: string; estimate?: string | string[]; product?: string | string[] }>
 
 type Tab = 'partnership' | 'representation'
 
@@ -46,8 +46,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
 
   const page = tab === 'representation' ? representation : partnership
   const header = page.header
-  // An estimate sent from a product page's calculator arrives in the address and starts the message.
+  // A calculator estimate or a published product can start the purchase request.
   const estimate = typeof params.estimate === 'string' ? params.estimate.slice(0, 600) : undefined
+  const product = typeof params.product === 'string' ? products.find((item) => item.slug === params.product) : undefined
+  const initialMessage = estimate || (product ? `درخواست خرید عمدهٔ ${product.name}\nمقدار موردنیاز: ` : undefined)
 
   return (
     <>
@@ -91,7 +93,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
         {tab === 'partnership' ? (
           <Partnership
             page={partnership}
-            estimate={estimate}
+            estimate={initialMessage}
             ui={ui}
             products={products}
             calculatorOn={settings.needsCalculator !== false}

@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
+import koobideh from '@/seed/assets/film/film-table.webp'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
@@ -95,6 +96,7 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
   }, [])
 
   const [top, middle, bottom] = words
+  const hasPhrase = words.some((line) => line.trim().includes(' '))
 
   return (
     <section
@@ -103,6 +105,19 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
       className="relative isolate flex min-h-svh flex-col overflow-clip pt-(--header-h)"
       style={{ '--mx': 0, '--my': 0, '--p': 0 } as CSSProperties}
     >
+      {!image ? (
+        <div className="pointer-events-none absolute inset-0 -z-20">
+          <Image
+            src={koobideh}
+            alt="چلوکباب کوبیده با کره روی چلو"
+            fill
+            sizes="100vw"
+            className="object-cover object-[center_65%] opacity-25"
+          />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/50" />
+        </div>
+      ) : null}
+
       {/* Atmosphere: a warm halo where the butter sits, and two thin orbit lines in the logo colours. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute top-[47%] left-1/2 size-[min(135vw,112svh)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--nk-gold)_24%,transparent),transparent_72%)]" />
@@ -118,7 +133,7 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
         ) : null}
 
         <div className="relative flex flex-1 items-center py-4 lg:pb-24">
-          <h1 className="hero-words w-full font-display font-black select-none">
+          <h1 className={cn('hero-words w-full font-display font-black select-none', hasPhrase && 'hero-words-phrase')}>
             <span className="sr-only">{brandName}: </span>
             <span className="hero-word hero-word-top animate-fade-up relative z-0 block text-ink" style={delay(40)}>
               <span className="hero-shift block" style={{ '--sx': 26, '--sy': 10, '--px': 9, '--py': -6 } as CSSProperties}>
