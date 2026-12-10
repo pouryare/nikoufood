@@ -165,8 +165,7 @@ export default async function HomePage() {
       <NetworkSection
         head={dist}
         tehranCards={[
-          { title: 'تهران (شرق): طعمینو', text: dist.tehranText ?? 'توزیع در شرق تهران توسط شرکت طعمینو انجام می‌شود.' },
-          { title: 'تهران (غرب): ارس', text: 'توزیع در غرب تهران توسط شرکت ارس انجام می‌شود.' },
+          { title: 'تهران: نیکو اعتماد', text: dist.tehranText ?? 'در تهران، محصولات نیکو اعتماد به‌صورت مستقیم توسط خود شرکت نیکو اعتماد توزیع می‌شوند.' },
         ]}
         others={{ title: dist.provincesTitle, text: dist.provincesText }}
         cta={{ label: home.map?.ctaLabel, href: '/network' }}
@@ -210,6 +209,7 @@ export default async function HomePage() {
         secondaryCta={hero.secondaryCta}
         image={mediaOf(hero.image)}
         butterVariant={hero.butterVariant ?? undefined}
+        puddleShow={hero.puddleShow === true}
         takeover={heroTakeover}
         enable3D={settings.enable3D !== false}
         scrollHint={ui.common.scrollHint}

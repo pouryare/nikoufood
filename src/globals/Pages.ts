@@ -102,6 +102,12 @@ export const HomePage = page('home-page', 'صفحه اصلی', [
           { label: 'قالب کره (همان کرهٔ مسافر)', value: 'pat' },
         ],
       },
+      checkbox('puddleShow', 'حوضچهٔ کرهٔ آب‌شده زیر کرهٔ سه‌بعدی', false, {
+        admin: {
+          description:
+            'به‌صورت پیش‌فرض پنهان است و کره فقط می‌چکد. وقتی روشن شود، قطره‌ها زیر کره حوضچه می‌سازند و با هر بار چکیدن بزرگ‌تر می‌شود.',
+        },
+      }),
     ],
   },
   {
@@ -284,7 +290,7 @@ export const HomePage = page('home-page', 'صفحه اصلی', [
       [
         text('title', 'عنوان', { required: true }),
         textarea('text', 'توضیح'),
-        text('short', 'نام کوتاه روی تصویر مسیر (مثلاً «تهران · طعمینو»)'),
+        text('short', 'نام کوتاه روی تصویر مسیر (مثلاً «تهران · نیکو اعتماد»)'),
         iconField(),
       ],
       { maxRows: 4, admin: { description: 'چهار مرحله: بسته‌بندی، مرکز پخش، استان‌ها، آشپزخانه‌ها. اگر خالی باشد، چهار مرحلهٔ پیش‌فرض نمایش داده می‌شوند.' } },
@@ -416,7 +422,7 @@ export const NetworkPage = page('network-page', 'شبکه توزیع و نمای
     fields: [
       text('title', 'عنوان'),
       textarea('text', 'متن'),
-      text('partnerName', 'نام شرکت پخش (مثلاً «طعمینو، ارس»)', { defaultValue: 'طعمینو، ارس' }),
+      text('partnerName', 'نام شرکت پخش (مثلاً «نیکو اعتماد»)', { defaultValue: 'نیکو اعتماد' }),
       image('partnerLogo', 'لوگوی شرکت پخش'),
       text('partnerUrl', 'نشانی وب‌سایت'),
     ],
