@@ -88,6 +88,13 @@ export default async function HomePage() {
     ? BUTTER_STOPS.filter((stop) => chosenStops.includes(stop) && !(patHero && stop === 'hero'))
     : []
   const stopAt = (name: (typeof BUTTER_STOPS)[number]) => butterStops.includes(name)
+  // Continuous journey (locked spec): one butter from the hero to the intro stop. In pat mode the
+  // 3D pat shrinks fully away (takeover) while the travelling SVG pat arcs out from it; in curl
+  // mode the CMS curlJourney switch decides whether the curl melts into that arc or journeys are off.
+  const butterCfg = home.butter ?? {}
+  const curlJourneyOff = home.hero?.butterVariant !== 'pat' && butterCfg.curlJourney === 'off'
+  const continuousJourney = butterCfg.continuousJourney !== false && !curlJourneyOff && stopAt('intro')
+  const heroTakeover = continuousJourney && patHero
 
   // The golden route takes its middle steps from the two distribution cards until its own steps are filled in.
   const dist = home.distribution ?? {}
@@ -203,6 +210,7 @@ export default async function HomePage() {
         secondaryCta={hero.secondaryCta}
         image={mediaOf(hero.image)}
         butterVariant={hero.butterVariant ?? undefined}
+        takeover={heroTakeover}
         enable3D={settings.enable3D !== false}
         scrollHint={ui.common.scrollHint}
         accentFrom={colors.logoFrom}
@@ -239,7 +247,7 @@ export default async function HomePage() {
         </div>
       ) : null}
       {fx.goldenThread ? <GoldenThread>{afterFilm}</GoldenThread> : afterFilm}
-      {butterStops.length ? <ButterJourney stops={butterStops} tuckAway={!fx.butterEverywhere} /> : null}
+      {butterStops.length ? <ButterJourney stops={butterStops} tuckAway={!fx.butterEverywhere} continuous={continuousJourney} overlapMode={butterCfg.overlapMode ?? 'gutter'} gapMode={butterCfg.gapMode ?? 'overlay'} curlOrigin={!patHero} /> : null}
       {fx.sectionMap ? <SectionMap labels={{ mapLabel: ui.touches.mapLabel }} /> : null}
     </>
   )

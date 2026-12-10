@@ -157,3 +157,30 @@ test('admin follow-up: API-key + password eye buttons flip to the RTL inline-end
   assert.match(scss, /api-key__visibility-button--with-regenerate[^}]*inset-inline-end/, 'eye+regenerate pair still pinned right in RTL')
   assert.match(scss, /field-type\.password[^}]*padding-inline-end/, 'password input needs end padding for the eye slot')
 })
+
+test('locked spec: puddle starts at zero and grows by drip landings (blob + satellites)', () => {
+  const scene = read('src/components/three/ButterHeroScene.tsx')
+  assert.match(scene, /landings/, 'puddle must count drip landings')
+  assert.match(scene, /PUDDLE_FULL_LANDINGS/, 'landing-growth span constant missing')
+  assert.match(scene, /satellite/i, 'scattered satellite drops missing')
+  assert.match(scene, /onLand/, 'drips must feed landing count to the puddle')
+})
+
+test('locked spec: travelling butter is one continuous element with CMS overlap/gap/curl switches', () => {
+  const tb = read('src/components/home/ButterJourney.tsx')
+  assert.match(tb, /continuous/, 'continuous hero-to-intro leg missing')
+  assert.match(tb, /overlapMode/, 'overlap mode switch missing')
+  assert.match(tb, /gapMode/, 'gap mode switch missing')
+  const pages = read('src/globals/Pages.ts')
+  assert.match(pages, /overlapMode/, 'CMS overlapMode field missing')
+  assert.match(pages, /gapMode/, 'CMS gapMode field missing')
+  assert.match(pages, /curlJourney/, 'CMS curlJourney field missing')
+})
+
+test('locked spec: admin refresh (regenerate) button radii mirror to RTL logical edges', () => {
+  const scss = read('src/app/(payload)/custom.scss')
+  assert.match(scss, /api-key__regenerate-button[^}]*border-start-start-radius/, 'regenerate inner (start) edge not squared logically')
+  assert.match(scss, /api-key__regenerate-button[^}]*border-end-end-radius/, 'regenerate outer (end) edge radius not restored')
+  assert.match(scss, /relationship-add-new__add-button[^}]*border-start-start-radius/, 'relationship add-button not mirrored')
+  assert.match(scss, /api-key__input-wrap input[^}]*border-start-end-radius/, 'api-key input inner (end) edge not squared logically')
+})

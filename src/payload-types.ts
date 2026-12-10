@@ -2000,6 +2000,10 @@ export interface HomePage {
    */
   butter?: {
     stops?: ('hero' | 'intro' | 'sizes' | 'finder' | 'table')[] | null;
+    continuousJourney?: boolean | null;
+    overlapMode?: ('gutter' | 'emptyOnly' | 'behind' | 'ghost') | null;
+    gapMode?: ('overlay' | 'heroOnly' | 'thread') | null;
+    curlJourney?: ('morphToPat' | 'off') | null;
   };
   finalCta?: {
     title?: string | null;
@@ -3272,10 +3276,14 @@ export interface HomePageSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  butter?:
+  butter? :
     | T
     | {
         stops?: T;
+        continuousJourney?: T;
+        overlapMode?: T;
+        gapMode?: T;
+        curlJourney?: T;
       };
   finalCta?:
     | T
