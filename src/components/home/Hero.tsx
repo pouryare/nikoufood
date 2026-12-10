@@ -21,7 +21,8 @@ export type HeroProps = {
   secondaryCta?: Cta
   /** A real photo from the CMS replaces the 3D curl when it is set. */
   image?: { url: string; alt: string; width?: number; height?: number } | null
-  /** Which 3D butter the hero shows: the curl, or the travelling pat (CMS switch). */
+  /** Which 3D butter the hero shows: the curl, or the travelling pat (CMS switch).
+   *  The still poster follows the same switch, so no-WebGL/reduced-motion never shows the wrong shape. */
   butterVariant?: 'curl' | 'pat'
   enable3D: boolean
   scrollHint: string
@@ -136,7 +137,9 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
             </span>
           </h1>
 
-          {/* The butter: a still image first (instant), then the live 3D curl fades in over it. */}
+          {/* The butter: a still image first (instant), then the live 3D butter fades in over it.
+              The still matches the chosen variant (curl poster or pat poster), so the melt morph
+              always joins two poses of the same shape. */}
           <div className="hero-stage pointer-events-none absolute top-1/2 left-1/2 z-10 aspect-square -translate-x-1/2 -translate-y-1/2">
             <div className="hero-stage-in absolute inset-0">
               <div aria-hidden className="absolute inset-x-[18%] bottom-[9%] h-[9%] rounded-[100%] bg-black/55 blur-2xl" />
@@ -156,13 +159,13 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
               ) : (
                 <>
                   {/* This still is the LCP element: it must paint on the first frame, so it never
-                      fades in and is fetched at the highest priority. Once the 3D curl's first
+                      fades in and is fetched at the highest priority. Once the 3D butter's first
                       frame is ready it melts away (scale/blur/fade, see .hero-still) while the
-                      curl melts in, so the two shapes never show through each other. If 3D
+                      3D butter melts in, so the two shapes never show through each other. If 3D
                       never becomes ready, the still simply stays as the fallback. */}
                   <div aria-hidden className="hero-still absolute inset-0" data-morphed={ready3D ? '' : undefined}>
                     <Image
-                      src="/brand/butter-curl.webp"
+                      src={butterVariant === 'pat' ? '/brand/butter-pat.webp' : '/brand/butter-curl.webp'}
                       alt=""
                       fill
                       priority
