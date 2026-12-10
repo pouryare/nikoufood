@@ -68,7 +68,9 @@ export async function NetworkSection({
             provinces={provinces.map((p) => ({ slug: p.slug, name: p.name, coverage: p.coverage as Coverage, note: p.publicNote }))}
             labels={labels}
             partners={[
-              { name: 'نیکو اعتماد', region: 'تهران', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
+              { name: 'نیکو اعتماد', region: 'تهران', role: 'شرکت اصلی نیکو اعتماد؛ تولید و پخش مستقیم در تهران از دفتر مرکزی', detail: 'نیکو اعتماد، شرکت مادر، سیاست توزیع و تأمین محصول را در سراسر کشور بر عهده دارد و پخش مستقیم محصولات را در تهران مدیریت می‌کند؛ نمایندگان رسمی آن در شرق و غرب تهران، این توزیع را در مناطق عملیاتی خود ادامه می‌دهند.', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
+              { name: 'طعمینو', region: 'شرق تهران', role: 'نمایندهٔ رسمی نیکو اعتماد در شرق تهران', detail: 'شرکت طعمینو، نمایندهٔ رسمی شرکت نیکو اعتماد، مسئول پخش و توزیع محصولات نیکو اعتماد در شرق تهران است؛ از انبار و ناوگان پخش منطقه‌ای تا تحویل منظم به فروشگاه‌ها و مراکز مصرف در این محدوده، زیر نظر و با پشتیبانی شرکت مادر انجام می‌شود.', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
+              { name: 'ارس', region: 'غرب تهران', role: 'نمایندهٔ رسمی نیکو اعتماد در غرب تهران', detail: 'شرکت ارس، نمایندهٔ رسمی شرکت نیکو اعتماد، مسئول پخش و توزیع محصولات نیکو اعتماد در غرب تهران است؛ این شرکت با شبکهٔ توزیع منطقه‌ای خود، عرضهٔ پیوستهٔ محصولات را برای مشتریان غرب تهران، در هماهنگی کامل با شرکت مادر، تضمین می‌کند.', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
             ]}
             representatives={reps}
             enable3D={settings.enable3D !== false}

@@ -32,7 +32,7 @@ type Props = {
   hubSlug?: string
   labels: NetworkMapLabels
   /** The companies that distribute directly in the hub province. */
-  partners?: { name?: string | null; region?: string | null; logo?: { url: string; alt: string } | null; url?: string | null }[]
+  partners?: { name?: string | null; region?: string | null; role?: string | null; detail?: string | null; logo?: { url: string; alt: string } | null; url?: string | null }[]
   representatives?: { id: number | string; name: string; city: string; phone: string; provinceSlug: string }[]
   representationHref?: string
   enable3D?: boolean
@@ -114,9 +114,10 @@ export function NetworkMap({ provinces, hubSlug = 'tehran', labels, partners = [
                         {p.logo ? <Image src={p.logo.url} alt={p.logo.alt || p.name || ''} width={96} height={96} className="size-full object-contain" /> : <span>{(p.name ?? '').slice(0, 1)}</span>}
                       </span>
                       <span>
-                        <span className="block text-small text-muted">{`پخش مستقیم در ${region} توسط شرکت ${p.name || ''}`}</span>
+                        <span className="block text-small text-muted">{p.role || `پخش مستقیم در ${region} توسط شرکت ${p.name || ''}`}</span>
                         <strong className="block text-[1.15rem]">{p.name}</strong>
                         <span className="block text-small text-muted">{labels.sisterCompany}</span>
+                        {p.detail ? <span className="network-map-partner-detail">{p.detail}</span> : null}
                       </span>
                       {p.url ? (
                         <a href={p.url} target="_blank" rel="noopener" className="network-map-partner-link">

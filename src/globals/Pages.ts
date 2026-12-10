@@ -422,7 +422,7 @@ export const NetworkPage = page('network-page', 'شبکه توزیع و نمای
     fields: [
       text('title', 'عنوان'),
       textarea('text', 'متن'),
-      text('partnerName', 'نام شرکت پخش (مثلاً «نیکو اعتماد»)', { defaultValue: 'نیکو اعتماد' }),
+      text('partnerName', 'نام نمایندگان پخش تهران (مثلاً «طعمینو، ارس»)', { defaultValue: 'طعمینو، ارس' }),
       image('partnerLogo', 'لوگوی شرکت پخش'),
       text('partnerUrl', 'نشانی وب‌سایت'),
     ],

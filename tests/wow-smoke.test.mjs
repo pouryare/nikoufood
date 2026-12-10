@@ -196,3 +196,14 @@ test('puddle: CMS puddleShow switch defaults hidden and gates the scene puddle o
   assert.ok(existsSync(path.join(root, 'src/migrations/20261210_010000_hero_puddle_show.ts')), 'puddle migration missing')
   assert.match(read('src/migrations/index.ts'), /20261210_010000_hero_puddle_show/, 'puddle migration not registered')
 })
+
+test('tehran reps restored: map card lists Nikou + Tamino (east) + Aras (west) as official representatives', () => {
+  const sec = read('src/components/home/NetworkSection.tsx')
+  assert.match(sec, /name: 'نیکو اعتماد'/, 'main company row missing in map card')
+  assert.match(sec, /name: 'طعمینو'[\s\S]*?region: 'شرق تهران'/, 'Tamino east row missing')
+  assert.match(sec, /name: 'ارس'[\s\S]*?region: 'غرب تهران'/, 'Aras west row missing')
+  assert.match(sec, /نمایندهٔ رسمی نیکو اعتماد در شرق تهران/, 'Tamino official-representative role missing')
+  assert.match(sec, /نمایندهٔ رسمی نیکو اعتماد در غرب تهران/, 'Aras official-representative role missing')
+  const map = read('src/components/map/NetworkMap.tsx')
+  assert.match(map, /network-map-partner-detail/, 'partner detail line not rendered in card')
+})
