@@ -207,3 +207,11 @@ test('tehran reps restored: map card lists Nikou + Tamino (east) + Aras (west) a
   const map = read('src/components/map/NetworkMap.tsx')
   assert.match(map, /network-map-partner-detail/, 'partner detail line not rendered in card')
 })
+
+test('network page: Tamino east card is present beside the Aras west card', () => {
+  const page = read('src/app/(frontend)/network/page.tsx')
+  assert.match(page, /title: 'شرق تهران: طعمینو'/, 'Tamino east card missing on /network')
+  assert.match(page, /title: 'غرب تهران: ارس'/, 'Aras west card missing on /network')
+  assert.match(page, /نمایندهٔ رسمی نیکو اعتماد، مسئول پخش و توزیع محصولات نیکو اعتماد در شرق تهران/, 'Tamino card copy missing')
+  assert.match(page, /نمایندهٔ رسمی نیکو اعتماد، مسئول پخش و توزیع محصولات نیکو اعتماد در غرب تهران/, 'Aras card copy missing')
+})
