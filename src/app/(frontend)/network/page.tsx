@@ -34,7 +34,7 @@ export default async function NetworkPage() {
         trail={[{ name: header?.eyebrow || header?.title || '', path: '/network' }]}
       />
 
-      <NetworkSection head={page.map ?? {}} tehranCards={[page.tehran ?? undefined, { title: 'غرب تهران: ارس', text: 'توزیع در غرب تهران توسط شرکت ارس انجام می‌شود.' }].filter(Boolean) as { title?: string | null; text?: string | null }[]} others={page.provinces ?? undefined} />
+      <NetworkSection head={page.map ?? {}} tehranCards={[page.tehran ?? undefined, { title: 'شرق تهران: طعمینو', text: 'شرکت طعمینو، نمایندهٔ رسمی نیکو اعتماد، مسئول پخش و توزیع محصولات نیکو اعتماد در شرق تهران است.' }, { title: 'غرب تهران: ارس', text: 'شرکت ارس، نمایندهٔ رسمی نیکو اعتماد، مسئول پخش و توزیع محصولات نیکو اعتماد در غرب تهران است.' }].filter(Boolean) as { title?: string | null; text?: string | null }[]} others={page.provinces ?? undefined} />
 
       {steps.length ? (
         <section className="section-y">
