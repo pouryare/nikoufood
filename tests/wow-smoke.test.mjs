@@ -129,3 +129,31 @@ test('hero variant: pat geometry + drips + CMS switch + traveller handoff', () =
   assert.match(read('src/app/(frontend)/page.tsx'), /patHero/, 'traveller handoff missing')
   assert.ok(existsSync(path.join(root, 'src/migrations/20261209_010000_hero_butter_variant.ts')), 'migration missing')
 })
+
+test('hero pat follow-up: pat poster is the still in pat mode, curl still only in curl mode', () => {
+  const hero = read('src/components/home/Hero.tsx')
+  assert.ok(existsSync(path.join(root, 'public/brand/butter-pat.webp')), 'pat poster missing')
+  assert.match(hero, /butter-pat\.webp/, 'pat mode never shows the pat poster')
+  assert.match(hero, /butterVariant === 'pat' \?/, 'still must switch by variant')
+})
+
+test('hero pat follow-up: drips spawn on the pat underside and land inside its puddle', () => {
+  const scene = read('src/components/three/ButterHeroScene.tsx')
+  assert.match(scene, /PAT_BOTTOM_Y/, 'pat drip start constant missing')
+  assert.match(scene, /patDrips/, 'pat drips need their own spawn set')
+  // The old shared -0.42 start floated inside the slab; pat drips must start at its underside.
+  assert.doesNotMatch(scene, /variant === 'pat' \? -0\.42/, 'old in-slab drip start still present')
+})
+
+test('hero pat follow-up: traveller intro stop sits inside the intro column, not the gutter', () => {
+  const intro = read('src/components/home/IntroSection.tsx')
+  assert.doesNotMatch(intro, /left: '-1\.5rem'/, 'intro stop still in the left gutter (rail overlap)')
+  assert.match(intro, /data-butter-stop="intro"/, 'intro stop missing')
+})
+
+test('admin follow-up: API-key + password eye buttons flip to the RTL inline-end corner', () => {
+  const scss = read('src/app/(payload)/custom.scss')
+  assert.match(scss, /api-key__visibility-button[^}]*inset-inline-end/, 'api-key eye still pinned right in RTL')
+  assert.match(scss, /api-key__visibility-button--with-regenerate[^}]*inset-inline-end/, 'eye+regenerate pair still pinned right in RTL')
+  assert.match(scss, /field-type\.password[^}]*padding-inline-end/, 'password input needs end padding for the eye slot')
+})

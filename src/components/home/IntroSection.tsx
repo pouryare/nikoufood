@@ -56,7 +56,14 @@ export function IntroSection({ eyebrow, title, text, highlights, cta, wordLight,
                 </ButtonLink>
               </div>
             ) : null}
-            {butterStop ? <span aria-hidden data-butter-stop="intro" className="butter-stop" style={{ left: '-1.5rem', top: '62%' }} /> : null}
+            {butterStop ? (
+              <span
+                aria-hidden
+                data-butter-stop="intro"
+                className="butter-stop"
+                style={{ insetInlineStart: '0.5rem', top: '58%' }}
+              />
+            ) : null}
           </div>
         </div>
 

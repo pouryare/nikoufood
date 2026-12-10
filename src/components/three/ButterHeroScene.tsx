@@ -121,16 +121,27 @@ function Pat({ pointer, progress, onReady }: Shared) {
 type Drip = { phase: number; period: number; x: number; z: number; size: number }
 
 const PUDDLE_Y = -1.12
+// The pat's underside and footprint (it rests at y=0.1, is 0.85 tall, and turns 45°):
+// drips are born on its bottom face, inside the diamond, and land in the puddle below it.
+const PAT_BOTTOM_Y = 0.1 - 0.85 / 2
+const PAT_FOOTPRINT_R = 1.7
 
-function makeDrips(count: number): Drip[] {
-  return Array.from({ length: count }, (_, i) => ({
-    phase: i / count,
-    period: 3.4 + (i % 3) * 0.7,
+function makeDrips(count: number, variant: HeroButterVariant): Drip[] {
+  return Array.from({ length: count }, (_, i) => {
     // Deterministic pseudo-random spread (no per-frame allocation, stable across renders).
-    x: Math.sin(i * 12.9898) * 0.62,
-    z: Math.cos(i * 78.233) * 0.4,
-    size: 0.75 + ((i * 37) % 10) / 22,
-  }))
+    // Pat drips stay inside the rotated footprint (|x|+|z| ≤ R keeps them under the slab).
+    const x = Math.sin(i * 12.9898) * 0.62
+    const z = Math.cos(i * 78.233) * 0.4
+    const patX = x * 0.55
+    const patZ = (i % 2 === 0 ? 1 : -1) * (PAT_FOOTPRINT_R - Math.abs(patX)) * 0.55
+    return {
+      phase: i / count,
+      period: 3.4 + (i % 3) * 0.7,
+      x: variant === 'pat' ? patX : x,
+      z: variant === 'pat' ? patZ : z,
+      size: 0.75 + ((i * 37) % 10) / 22,
+    }
+  })
 }
 
 /** Glossy teardrops under the butter: swell, stretch, detach, fall, splash away.
@@ -138,7 +149,9 @@ function makeDrips(count: number): Drip[] {
 function Drips({ progress, lowPower, variant, onLand }: Shared & { variant: HeroButterVariant; onLand: (t: number) => void }) {
   const meshes = useRef<(Mesh | null)[]>([])
   const prevCycle = useRef<number[]>([])
-  const drips = useMemo(() => makeDrips(lowPower ? 2 : 5), [lowPower])
+  const curlDrips = useMemo(() => makeDrips(lowPower ? 2 : 5, 'curl'), [lowPower])
+  const patDrips = useMemo(() => makeDrips(lowPower ? 2 : 5, 'pat'), [lowPower])
+  const drips = variant === 'pat' ? patDrips : curlDrips
   const geometry = useMemo(() => new SphereGeometry(0.09, 12, 10), [])
   useEffect(() => () => geometry.dispose(), [geometry])
 
@@ -151,7 +164,7 @@ function Drips({ progress, lowPower, variant, onLand }: Shared & { variant: Hero
       if (!mesh) continue
       const drip = drips[i]
       const cycle = ((t * rate) / drip.period + drip.phase) % 1
-      const startY = variant === 'pat' ? -0.42 : -0.78
+      const startY = variant === 'pat' ? PAT_BOTTOM_Y : -0.78
       if (cycle < 0.55) {
         // Swelling at the underside.
         const g = smooth01(0, 0.55, cycle)

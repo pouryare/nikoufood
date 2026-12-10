@@ -147,3 +147,33 @@ select {
   text-align: start;
   font-family: inherit !important;
 }
+/* ---- Eye buttons in RTL: Payload pins them with physical `right`, which in RTL
+   puts them over the text start. Flip them to the inline-end corner and mirror
+   the input padding so text never runs under the icon. ---- */
+.api-key__visibility-button.btn {
+  inset-inline-end: 0 !important;
+  inset-inline-start: auto !important;
+  right: auto !important;
+}
+
+.api-key__visibility-button--with-regenerate.btn {
+  inset-inline-end: calc(var(--base) * 2) !important;
+  right: auto !important;
+}
+
+.api-key__input-wrap input {
+  padding-inline-end: calc(var(--base) * 2);
+}
+
+.api-key__input-wrap--has-regenerate input {
+  padding-inline-end: calc(var(--base) * 4);
+}
+
+/* The regenerate button sits beside the eye; in RTL it belongs inline-start of it. */
+.api-key__regenerate-button.btn {
+  border-inline-start: 0 !important;
+}
+
+.field-type.password input {
+  padding-inline-end: calc(var(--base) * 2);
+}
