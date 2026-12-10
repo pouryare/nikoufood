@@ -184,3 +184,15 @@ test('locked spec: admin refresh (regenerate) button radii mirror to RTL logical
   assert.match(scss, /relationship-add-new__add-button[^}]*border-start-start-radius/, 'relationship add-button not mirrored')
   assert.match(scss, /api-key__input-wrap input[^}]*border-start-end-radius/, 'api-key input inner (end) edge not squared logically')
 })
+
+test('puddle: CMS puddleShow switch defaults hidden and gates the scene puddle only', () => {
+  const pages = read('src/globals/Pages.ts')
+  assert.match(pages, /puddleShow/, 'CMS puddleShow field missing')
+  assert.match(pages, /حوضچهٔ کرهٔ آب‌شده/, 'puddleShow Persian label missing')
+  const scene = read('src/components/three/ButterHeroScene.tsx')
+  assert.match(scene, /puddleShow \? <Puddle/, 'puddle must mount only when puddleShow is on')
+  const page = read('src/app/(frontend)/page.tsx')
+  assert.match(page, /hero\.puddleShow === true/, 'page must pass puddleShow as strictly-true (default hidden)')
+  assert.ok(existsSync(path.join(root, 'src/migrations/20261210_010000_hero_puddle_show.ts')), 'puddle migration missing')
+  assert.match(read('src/migrations/index.ts'), /20261210_010000_hero_puddle_show/, 'puddle migration not registered')
+})

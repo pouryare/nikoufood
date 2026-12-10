@@ -26,6 +26,8 @@ export type HeroProps = {
   butterVariant?: 'curl' | 'pat'
   /** Continuous journey: the 3D pat shrinks fully away as the travelling pat takes over from it. */
   takeover?: boolean
+  /** Show the melted puddle under the 3D butter (CMS switch, default hidden). */
+  puddleShow?: boolean
   enable3D: boolean
   scrollHint: string
   accentFrom: string
@@ -36,7 +38,7 @@ export type HeroProps = {
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
 
-export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondaryCta, image, butterVariant, takeover, enable3D, scrollHint, accentFrom, accentTo, butterStop }: HeroProps) {
+export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondaryCta, image, butterVariant, takeover, puddleShow, enable3D, scrollHint, accentFrom, accentTo, butterStop }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const pointer = useRef({ x: 0, y: 0 })
   const progress = useRef(0)
@@ -185,6 +187,7 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
                         lowPower={lowPower}
                         variant={butterVariant}
                         takeover={takeover}
+                        puddleShow={puddleShow}
                         accentFrom={accentFrom}
                         accentTo={accentTo}
                         onReady={() => setReady3D(true)}

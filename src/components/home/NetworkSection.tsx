@@ -68,8 +68,7 @@ export async function NetworkSection({
             provinces={provinces.map((p) => ({ slug: p.slug, name: p.name, coverage: p.coverage as Coverage, note: p.publicNote }))}
             labels={labels}
             partners={[
-              { name: 'طعمینو', region: 'شرق تهران', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
-              { name: 'ارس', region: 'غرب تهران', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
+              { name: 'نیکو اعتماد', region: 'تهران', logo: mediaOf(network.tehran?.partnerLogo), url: network.tehran?.partnerUrl },
             ]}
             representatives={reps}
             enable3D={settings.enable3D !== false}

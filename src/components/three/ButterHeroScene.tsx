@@ -20,6 +20,8 @@ export type HeroSceneProps = {
   variant?: HeroButterVariant
   /** Continuous journey: the 3D pat shrinks fully away as the travelling SVG pat takes over from it. */
   takeover?: boolean
+  /** Show the melted puddle under the butter (CMS switch, default hidden; drips still fall). */
+  puddleShow?: boolean
   accentFrom?: string
   accentTo?: string
   onReady?: () => void
@@ -347,7 +349,7 @@ function Puddle({ progress, variant, landed }: Pick<HeroSceneProps, 'progress'> 
   )
 }
 
-export default function ButterHeroScene({ pointer, progress, active, lowPower, variant = 'curl', takeover, accentFrom, accentTo, onReady }: HeroSceneProps) {
+export default function ButterHeroScene({ pointer, progress, active, lowPower, variant = 'curl', takeover, puddleShow, accentFrom, accentTo, onReady }: HeroSceneProps) {
   // Landing ledger (drip → puddle growth + pulse), owned here so Drips never writes a prop.
   const landed = useRef<Landings>({ count: 0, at: -10 })
   const shared = { pointer, progress, lowPower, onReady }
@@ -363,7 +365,7 @@ export default function ButterHeroScene({ pointer, progress, active, lowPower, v
       <StudioLights accentFrom={accentFrom} accentTo={accentTo} />
       {variant === 'pat' ? <Pat {...shared} takeover={takeover} /> : <Curl {...shared} />}
       <Drips {...shared} variant={variant} onLand={(t) => { landed.current.count += 1; landed.current.at = t }} />
-      <Puddle progress={progress} variant={variant} landed={landed} />
+      {puddleShow ? <Puddle progress={progress} variant={variant} landed={landed} /> : null}
       {lowPower ? null : <Sparkles count={34} scale={[6.5, 4.2, 3]} size={2.2} speed={0.2} opacity={0.5} color="#ffe6a8" noise={0.6} />}
     </Canvas>
   )
