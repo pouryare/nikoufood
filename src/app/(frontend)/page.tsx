@@ -252,8 +252,8 @@ export default async function HomePage() {
             intro={useVariant ? variant?.intro : film.intro}
             plantLabel={film.plantLabel}
             animalLabel={film.animalLabel}
-            film={filmVideo ? { url: filmVideo.url } : null}
-            filmMobile={filmVideoMobile ? { url: filmVideoMobile.url } : null}
+            film={filmVideo}
+            filmMobile={filmVideoMobile}
             scenes={scenes}
             chapterStarts={chapterStarts}
             containFilm={useVariant}

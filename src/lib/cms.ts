@@ -136,6 +136,7 @@ export type MediaInfo = {
   width?: number
   height?: number
   mimeType?: string
+  filesize?: number
   /** The editor's focal point as a CSS object-position, so a cropped picture keeps its subject in view. */
   focal?: string
   /** Pre-sized WebP variants Payload made at upload (see Media.imageSizes); use these in cards to skip re-optimizing the original. */
@@ -151,6 +152,7 @@ export function mediaOf(value: unknown): MediaInfo | null {
     width?: number | null
     height?: number | null
     mimeType?: string | null
+    filesize?: number | null
     focalX?: number | null
     focalY?: number | null
     sizes?: { card?: MediaSize; thumb?: MediaSize }
@@ -162,6 +164,7 @@ export function mediaOf(value: unknown): MediaInfo | null {
     width: m.width ?? undefined,
     height: m.height ?? undefined,
     mimeType: m.mimeType ?? undefined,
+    filesize: m.filesize ?? undefined,
     focal: typeof m.focalX === 'number' && typeof m.focalY === 'number' ? `${m.focalX}% ${m.focalY}%` : undefined,
     cardUrl: m.sizes?.card?.url ?? undefined,
     thumbUrl: m.sizes?.thumb?.url ?? undefined,

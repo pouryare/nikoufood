@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn'
 import type { SoundName } from '@/lib/effects'
 import { toFa } from '@/lib/format'
 import { emitSound } from '@/lib/sound'
-import { prefersReducedMotion } from '@/lib/webgl'
+import { prefersReducedMotion, wantsLessData } from '@/lib/webgl'
 import { FilmArt, type FilmArtName } from './FilmArt'
 
 type Picture = { url: string; alt: string; focal?: string }
@@ -38,8 +38,8 @@ type Props = {
   plantLabel?: string | null
   animalLabel?: string | null
   /** One finished film (optional): replaces the per-scene pictures. */
-  film?: { url: string } | null
-  filmMobile?: { url: string } | null
+  film?: { url: string; filesize?: number } | null
+  filmMobile?: { url: string; filesize?: number } | null
   chapterStarts?: number[]
   containFilm?: boolean
   scenes: FilmScene[]
@@ -52,6 +52,7 @@ const smooth = (v: number) => {
 }
 /** How much scrolling each scene gets, in screen heights. */
 const SCENE_SCROLL = 0.85
+const MAX_BUFFERED_FILM_BYTES = 16 * 1024 * 1024
 /** The share of a scene's scroll spent changing over to the next one. */
 const CHANGE = 0.26
 
@@ -173,6 +174,7 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
   const rootRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const bakedRef = useRef<HTMLVideoElement>(null)
+  const bakedProgress = useRef(0)
   const sceneRefs = useRef<(HTMLLIElement | null)[]>([])
   const pinned = useMotionAllowed()
   const [current, setCurrent] = useState(0)
@@ -180,13 +182,46 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
   const count = scenes.length
   const baked = Boolean(film || filmMobile)
 
-  // One finished film: pick the upright version on phones when there is one.
+  const seekBaked = useCallback(() => {
+    const video = bakedRef.current
+    if (!video || video.seeking || video.readyState < 1 || !Number.isFinite(video.duration)) return
+    // Keep only the latest scroll position while the decoder finishes its current frame.
+    const target = bakedProgress.current * Math.max(0, video.duration - 0.015)
+    if (Math.abs(video.currentTime - target) > 0.02) video.currentTime = target
+  }, [])
+
   useEffect(() => {
     const video = bakedRef.current
     if (!video || !pinned) return
     const phone = window.matchMedia('(max-width: 767px)').matches
-    const src = (phone ? filmMobile?.url : film?.url) ?? film?.url ?? filmMobile?.url
-    if (src && video.getAttribute('src') !== src) video.src = src
+    const source = (phone ? filmMobile : film) ?? film ?? filmMobile
+    if (!source) return
+    const url = new URL(source.url, window.location.href)
+    const controller = new AbortController()
+    let objectUrl: string | undefined
+
+    // Buffer short same-origin films so scroll seeking can read any byte even if the CDN ignores Range.
+    if (source.filesize && source.filesize <= MAX_BUFFERED_FILM_BYTES && url.origin === window.location.origin && !wantsLessData()) {
+      fetch(url, { signal: controller.signal })
+        .then(async (response) => {
+          if (!response.ok || response.status !== 200) throw new Error('Could not buffer the full film')
+          const blob = await response.blob()
+          if (blob.size !== source.filesize) throw new Error('Incomplete film')
+          if (controller.signal.aborted) return
+          objectUrl = URL.createObjectURL(blob)
+          video.src = objectUrl
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) video.src = source.url
+        })
+    } else {
+      video.src = source.url
+    }
+
+    return () => {
+      controller.abort()
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
   }, [pinned, film, filmMobile])
 
   const render = useCallback(
@@ -217,14 +252,15 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
         el.toggleAttribute('data-covered', exit > 0.999)
         if (Math.abs(x - i - 0.5) < 1.5) el.querySelectorAll('video').forEach((video) => scrub(video, k))
       }
-      if (bakedRef.current) scrub(bakedRef.current, p)
+      bakedProgress.current = p
+      seekBaked()
       rootRef.current?.style.setProperty('--path', Math.min(1, (x + 0.5) / count).toFixed(4))
       setCurrent((prev) => {
         const next = Math.min(count - 1, Math.max(0, Math.floor(x + (chapterStarts ? 0 : CHANGE / 2))))
         return next === prev ? prev : next
       })
     },
-    [count, chapterStarts],
+    [count, chapterStarts, seekBaked],
   )
 
   useGSAP(
@@ -302,7 +338,7 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
 
       <div ref={trackRef} className="film-track" style={pinned ? { height: `calc(${count * SCENE_SCROLL} * 100svh * var(--run, 1) + 100svh)` } : undefined}>
         <div className="film-stage">
-          {baked ? <video ref={bakedRef} className="film-baked" muted playsInline preload="auto" controls={!pinned} src={pinned ? undefined : (film?.url ?? filmMobile?.url)} aria-hidden={pinned} tabIndex={pinned ? -1 : undefined} /> : null}
+          {baked ? <video ref={bakedRef} className="film-baked" muted playsInline preload={pinned ? "auto" : "metadata"} onLoadedData={pinned ? seekBaked : undefined} onSeeked={pinned ? seekBaked : undefined} controls={!pinned} src={pinned ? undefined : (film?.url ?? filmMobile?.url)} aria-hidden={pinned} tabIndex={pinned ? -1 : undefined} /> : null}
           <ol className="film-scenes">
             {scenes.map((scene, i) => {
               const enter = baked ? (i === 0 ? 'none' : 'fade') : enterOf(scenes, i)
