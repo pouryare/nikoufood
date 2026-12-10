@@ -1339,6 +1339,14 @@
   font-weight: 900;
   font-size: 1.6rem;
 }
+.network-map-partner-detail {
+  display: block;
+  margin-top: 0.45rem;
+  max-width: 34rem;
+  font-size: var(--text-small);
+  line-height: 1.85;
+  color: color-mix(in oklab, var(--nk-text) 78%, var(--nk-muted));
+}
 .network-map-partner-link {
   display: inline-flex;
   align-items: center;
