@@ -904,6 +904,9 @@
   border-radius: 0;
   object-fit: cover;
 }
+.film[data-mode='pinned'][data-contain-film] .film-baked {
+  object-fit: contain;
+}
 .film[data-mode='pinned'][data-baked] .film-scene,
 .film[data-mode='pinned'][data-baked] .film-half-in {
   background: linear-gradient(to top, color-mix(in oklab, var(--nk-bg) 92%, transparent) 8%, transparent 62%);

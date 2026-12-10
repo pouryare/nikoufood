@@ -26,6 +26,33 @@ const page = (slug: string, label: string, fields: GlobalConfig['fields']): Glob
 })
 
 
+/** A finished scroll film and its own progress labels, stored beside the original. */
+function filmVersionFields(): GlobalConfig['fields'] {
+  return [
+    text('title', 'عنوان فیلم'),
+    textarea('intro', 'معرفی کوتاه'),
+    { name: 'video', label: 'ویدیوی اصلی', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'video/' } } },
+    { name: 'videoMobile', label: 'ویدیوی موبایل (اختیاری)', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'video/' } } },
+    itemsField('chapters', 'بخش‌های نوار پیشرفت', [
+      text('label', 'عنوان کوتاه', { required: true }),
+      number('startPercent', 'شروع بخش (درصد پیشرفت فیلم)', {
+        min: 0,
+        max: 99.99,
+        admin: { description: 'بخش اول از صفر شروع می‌شود. درصدها را به ترتیب وارد کنید. برای بخش‌های هم‌اندازه، درصدها را خالی بگذارید.' },
+      }),
+    ], {
+      maxRows: 8,
+      validate: (rows: { startPercent?: number | null }[] | null | undefined) => {
+        const starts = (rows ?? []).map((row) => row.startPercent)
+        if (starts.every((start) => start == null)) return true
+        return starts[0] === 0 && starts.every((start, i) => typeof start === 'number' && (i === 0 || start > (starts[i - 1] ?? 100)))
+          ? true
+          : 'درصد شروع همهٔ بخش‌ها را از صفر و به ترتیب صعودی وارد کنید.'
+      },
+    }),
+  ]
+}
+
 /** One picture area of a film scene: its text, picture(s), optional video and a gold drawing used until media exists. */
 function filmSideFields(): GlobalConfig['fields'] {
   return [
@@ -127,7 +154,7 @@ export const HomePage = page('home-page', 'صفحه اصلی', [
   },
   {
     name: 'film',
-    label: 'فیلم اسکرولی (از مزرعه تا سفره)',
+    label: 'فیلم اسکرولی صفحهٔ اصلی',
     type: 'group',
     admin: {
       description:
@@ -135,9 +162,22 @@ export const HomePage = page('home-page', 'صفحه اصلی', [
     },
     fields: [
       checkbox('enabled', 'نمایش داده شود', true),
-      text('eyebrow', 'عنوان کوچک'),
-      text('title', 'عنوان بخش'),
-      textarea('intro', 'متن کوتاه'),
+      {
+        name: 'activeVersion',
+        label: 'نسخهٔ روی سایت',
+        type: 'select',
+        defaultValue: 'original',
+        options: [
+          { label: 'نسخهٔ اصلی · از مزرعه تا سفره', value: 'original' },
+          { label: 'نسخهٔ ویدیویی اول', value: 'first' },
+          { label: 'نسخهٔ ویدیویی دوم', value: 'second' },
+        ],
+      },
+      { name: 'first', label: 'نسخهٔ ویدیویی اول', type: 'group', fields: filmVersionFields() },
+      { name: 'second', label: 'نسخهٔ ویدیویی دوم', type: 'group', fields: filmVersionFields() },
+      text('eyebrow', 'عنوان کوچک نسخهٔ اصلی'),
+      text('title', 'عنوان نسخهٔ اصلی'),
+      textarea('intro', 'متن کوتاه نسخهٔ اصلی'),
       {
         type: 'row',
         fields: [
