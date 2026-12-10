@@ -457,6 +457,9 @@
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
+.hero-words-phrase {
+  font-size: clamp(2rem, min(12vw, 11svh), 8rem);
+}
 .hero-word-top {
   text-align: start;
   padding-inline-start: 2%;

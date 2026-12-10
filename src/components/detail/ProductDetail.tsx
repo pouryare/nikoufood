@@ -34,6 +34,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
   const others = (await getProducts({ category: category?.slug })).filter((p) => p.id !== product.id).slice(0, 3)
   const more = others.length ? others : (await getProducts()).filter((p) => p.id !== product.id).slice(0, 3)
   const cta = listing.productCta
+  const quote = { label: 'استعلام خرید عمده', href: `/contact?${new URLSearchParams({ product: product.slug })}#form` }
   const fills = media?.mimeType === 'image/jpeg'
   const calc = settings.needsCalculator !== false ? calcProduct(product) : null
   // The foil pack up close: only on single-serve products, and only while its switch is on.
@@ -79,6 +80,9 @@ export async function ProductDetail({ slug }: { slug: string }) {
           </div>
 
           <div className="grid gap-12">
+            <div data-reveal>
+              <ButtonLink href={quote.href}>{quote.label}</ButtonLink>
+            </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3" data-reveal>
               {[
                 { label: ui.products.brand, value: brand?.name, href: brand ? `/products?brand=${brand.slug}` : undefined },
@@ -231,7 +235,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
         </section>
       ) : null}
 
-      <CtaBand title={cta?.title} text={cta?.text} actions={[cta?.primary, cta?.secondary]} />
+      <CtaBand title={cta?.title} text={cta?.text} actions={[quote, cta?.secondary]} />
     </>
   )
 }
