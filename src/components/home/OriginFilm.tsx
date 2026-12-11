@@ -33,8 +33,14 @@ export type FilmScene =
 
 type Props = {
   eyebrow?: string | null
-  title?: string | null
   intro?: string | null
+  /** Sentence shown over the top of the movie; empty hides it. */
+  caption?: string | null
+  captionEnabled?: boolean | null
+  captionAlign?: 'center' | 'start' | 'end' | null
+  captionSize?: 'small' | 'medium' | 'large' | null
+  /** Dark edge fade on all four sides, as percent of each edge (0 = off, max 30). */
+  vignette?: number | null
   plantLabel?: string | null
   animalLabel?: string | null
   /** One finished film (optional): replaces the per-scene pictures. */
@@ -170,7 +176,7 @@ const useMotionAllowed = () =>
  * A scene is a whole view (a step both butters share) or split in two (plant | animal).
  * Without JavaScript, or when the visitor asks for less motion, the same content is a plain list.
  */
-export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, film, filmMobile, scenes, chapterStarts, containFilm }: Props) {
+export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, captionAlign, captionSize, vignette, plantLabel, animalLabel, film, filmMobile, scenes, chapterStarts, containFilm }: Props) {
   const rootRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const bakedRef = useRef<HTMLVideoElement>(null)
@@ -305,6 +311,13 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
     </>
   )
 
+  const vignettePct = Math.min(30, Math.max(0, vignette ?? 16))
+  const showCaption = captionEnabled !== false && Boolean(caption?.trim())
+  const stageStyle = {
+    '--scenes': count,
+    ...(vignettePct > 0 ? { '--film-vignette': `${vignettePct}%` } : {}),
+  } as CSSProperties
+
   return (
     <section
       ref={rootRef}
@@ -313,32 +326,36 @@ export function OriginFilm({ eyebrow, title, intro, plantLabel, animalLabel, fil
       data-mode={pinned ? 'pinned' : 'list'}
       data-baked={baked ? '' : undefined}
       data-contain-film={containFilm ? '' : undefined}
-      aria-labelledby="film-title"
-      style={{ '--scenes': count } as CSSProperties}
+      data-vignette={vignettePct > 0 ? '' : undefined}
+      aria-labelledby={showCaption ? 'film-caption' : undefined}
+      style={stageStyle}
     >
-      <div className="wrap pt-[clamp(4.5rem,10vw,9rem)] pb-[clamp(2.5rem,5vw,4rem)]">
-        <div className="max-w-3xl">
-          {eyebrow ? (
-            <p data-reveal className="eyebrow">
-              {eyebrow}
-            </p>
-          ) : null}
-          {title ? (
-            <h2 id="film-title" data-reveal style={{ '--i': 1 } as CSSProperties} className="mt-5 text-h2">
-              {title}
-            </h2>
-          ) : null}
-          {intro ? (
-            <p data-reveal style={{ '--i': 2 } as CSSProperties} className="mt-6 text-lead text-muted">
-              {intro}
-            </p>
-          ) : null}
+      {eyebrow || intro ? (
+        <div className="wrap pt-[clamp(4.5rem,10vw,9rem)] pb-[clamp(2.5rem,5vw,4rem)]">
+          <div className="max-w-3xl">
+            {eyebrow ? (
+              <p data-reveal className="eyebrow">
+                {eyebrow}
+              </p>
+            ) : null}
+            {intro ? (
+              <p data-reveal style={{ '--i': 1 } as CSSProperties} className={eyebrow ? 'mt-6 text-lead text-muted' : 'text-lead text-muted'}>
+                {intro}
+              </p>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div ref={trackRef} className="film-track" style={pinned ? { height: `calc(${count * SCENE_SCROLL} * 100svh * var(--run, 1) + 100svh)` } : undefined}>
         <div className="film-stage">
           {baked ? <video ref={bakedRef} className="film-baked" muted playsInline preload={pinned ? "auto" : "metadata"} onLoadedData={pinned ? seekBaked : undefined} onSeeked={pinned ? seekBaked : undefined} controls={!pinned} src={pinned ? undefined : (film?.url ?? filmMobile?.url)} aria-hidden={pinned} tabIndex={pinned ? -1 : undefined} /> : null}
+          {vignettePct > 0 ? <div className="film-vignette" aria-hidden /> : null}
+          {showCaption ? (
+            <p id="film-caption" className="film-caption" data-align={captionAlign ?? 'center'} data-size={captionSize ?? 'medium'}>
+              {caption}
+            </p>
+          ) : null}
           <ol className="film-scenes">
             {scenes.map((scene, i) => {
               const enter = baked ? (i === 0 ? 'none' : 'fade') : enterOf(scenes, i)
