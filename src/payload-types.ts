@@ -1696,8 +1696,18 @@ export interface HomePage {
     enabled?: boolean | null;
     activeVersion?: ('original' | 'first' | 'second') | null;
     first?: {
-      title?: string | null;
       intro?: string | null;
+      /**
+       * این جمله بالای فیلم، روی خود تصویر نمایش داده می‌شود. برای پنهان کردن آن، این متن را خالی بگذارید یا گزینهٔ «نمایش جمله» را خاموش کنید.
+       */
+      caption?: string | null;
+      captionEnabled?: boolean | null;
+      captionAlign?: ('center' | 'start' | 'end') | null;
+      captionSize?: ('small' | 'medium' | 'large') | null;
+      /**
+       * حاشیهٔ تیرهٔ ملایم دور چهار طرف فیلم با رنگ پس‌زمینهٔ سایت. ۰ یعنی بدون تیرگی.
+       */
+      vignette?: number | null;
       video?: (number | null) | Media;
       videoMobile?: (number | null) | Media;
       chapters?:
@@ -1712,8 +1722,18 @@ export interface HomePage {
         | null;
     };
     second?: {
-      title?: string | null;
       intro?: string | null;
+      /**
+       * این جمله بالای فیلم، روی خود تصویر نمایش داده می‌شود. برای پنهان کردن آن، این متن را خالی بگذارید یا گزینهٔ «نمایش جمله» را خاموش کنید.
+       */
+      caption?: string | null;
+      captionEnabled?: boolean | null;
+      captionAlign?: ('center' | 'start' | 'end') | null;
+      captionSize?: ('small' | 'medium' | 'large') | null;
+      /**
+       * حاشیهٔ تیرهٔ ملایم دور چهار طرف فیلم با رنگ پس‌زمینهٔ سایت. ۰ یعنی بدون تیرگی.
+       */
+      vignette?: number | null;
       video?: (number | null) | Media;
       videoMobile?: (number | null) | Media;
       chapters?:
@@ -1728,8 +1748,18 @@ export interface HomePage {
         | null;
     };
     eyebrow?: string | null;
-    title?: string | null;
     intro?: string | null;
+    /**
+     * این جمله بالای فیلم، روی خود تصویر نمایش داده می‌شود. برای پنهان کردن آن، این متن را خالی بگذارید یا گزینهٔ «نمایش جمله» را خاموش کنید.
+     */
+    caption?: string | null;
+    captionEnabled?: boolean | null;
+    captionAlign?: ('center' | 'start' | 'end') | null;
+    captionSize?: ('small' | 'medium' | 'large') | null;
+    /**
+     * حاشیهٔ تیرهٔ ملایم دور چهار طرف فیلم با رنگ پس‌زمینهٔ سایت. ۰ یعنی بدون تیرگی.
+     */
+    vignette?: number | null;
     plantLabel?: string | null;
     animalLabel?: string | null;
     /**
@@ -3136,8 +3166,12 @@ export interface HomePageSelect<T extends boolean = true> {
         first?:
           | T
           | {
-              title?: T;
               intro?: T;
+              caption?: T;
+              captionEnabled?: T;
+              captionAlign?: T;
+              captionSize?: T;
+              vignette?: T;
               video?: T;
               videoMobile?: T;
               chapters?:
@@ -3151,8 +3185,12 @@ export interface HomePageSelect<T extends boolean = true> {
         second?:
           | T
           | {
-              title?: T;
               intro?: T;
+              caption?: T;
+              captionEnabled?: T;
+              captionAlign?: T;
+              captionSize?: T;
+              vignette?: T;
               video?: T;
               videoMobile?: T;
               chapters?:
@@ -3164,8 +3202,12 @@ export interface HomePageSelect<T extends boolean = true> {
                   };
             };
         eyebrow?: T;
-        title?: T;
         intro?: T;
+        caption?: T;
+        captionEnabled?: T;
+        captionAlign?: T;
+        captionSize?: T;
+        vignette?: T;
         plantLabel?: T;
         animalLabel?: T;
         video?: T;

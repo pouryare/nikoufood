@@ -26,11 +26,55 @@ const page = (slug: string, label: string, fields: GlobalConfig['fields']): Glob
 })
 
 
+/** Caption + vignette controls for one film version; shared by the original and the two video versions. */
+function filmCaptionFields(): GlobalConfig['fields'] {
+  return [
+    textarea('caption', 'جملهٔ بالای فیلم (روی تصویر، بالای صفحه)', {
+      admin: {
+        description:
+          'این جمله بالای فیلم، روی خود تصویر نمایش داده می‌شود. برای پنهان کردن آن، این متن را خالی بگذارید یا گزینهٔ «نمایش جمله» را خاموش کنید.',
+      },
+    }),
+    checkbox('captionEnabled', 'نمایش جملهٔ بالای فیلم', true),
+    {
+      name: 'captionAlign',
+      label: 'جای جملهٔ بالای فیلم',
+      type: 'select',
+      defaultValue: 'center',
+      options: [
+        { label: 'وسط', value: 'center' },
+        { label: 'ابتدا (راست)', value: 'start' },
+        { label: 'انتها (چپ)', value: 'end' },
+      ],
+    },
+    {
+      name: 'captionSize',
+      label: 'اندازهٔ جملهٔ بالای فیلم',
+      type: 'select',
+      defaultValue: 'medium',
+      options: [
+        { label: 'کوچک', value: 'small' },
+        { label: 'متوسط', value: 'medium' },
+        { label: 'بزرگ', value: 'large' },
+      ],
+    },
+    number('vignette', 'تیرگی دور فیلم (۰ تا ۳۰ درصد از هر لبه)', {
+      defaultValue: 16,
+      min: 0,
+      max: 30,
+      admin: {
+        description:
+          'حاشیهٔ تیرهٔ ملایم دور چهار طرف فیلم با رنگ پس‌زمینهٔ سایت. ۰ یعنی بدون تیرگی.',
+      },
+    }),
+  ]
+}
+
 /** A finished scroll film and its own progress labels, stored beside the original. */
 function filmVersionFields(): GlobalConfig['fields'] {
   return [
-    text('title', 'عنوان فیلم'),
     textarea('intro', 'معرفی کوتاه'),
+    ...filmCaptionFields(),
     { name: 'video', label: 'ویدیوی اصلی', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'video/' } } },
     { name: 'videoMobile', label: 'ویدیوی موبایل (اختیاری)', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'video/' } } },
     itemsField('chapters', 'بخش‌های نوار پیشرفت', [
@@ -176,8 +220,8 @@ export const HomePage = page('home-page', 'صفحه اصلی', [
       { name: 'first', label: 'نسخهٔ ویدیویی اول', type: 'group', fields: filmVersionFields() },
       { name: 'second', label: 'نسخهٔ ویدیویی دوم', type: 'group', fields: filmVersionFields() },
       text('eyebrow', 'عنوان کوچک نسخهٔ اصلی'),
-      text('title', 'عنوان نسخهٔ اصلی'),
       textarea('intro', 'متن کوتاه نسخهٔ اصلی'),
+      ...filmCaptionFields(),
       {
         type: 'row',
         fields: [

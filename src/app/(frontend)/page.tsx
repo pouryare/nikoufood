@@ -85,7 +85,21 @@ export default async function HomePage() {
   })
   const filmVideo = useVariant ? variantVideo : mediaOf(film.video)
   const filmVideoMobile = useVariant ? variantMobile : mediaOf(film.videoMobile)
-  const filmTitle = useVariant ? variant?.title : film.title
+  const filmCaptionSettings = useVariant && variant
+    ? {
+        caption: variant.caption ?? 'روی یک پیشخوان، روغن و شیر از دو مسیر به دو قالب کره می‌رسند.',
+        captionEnabled: variant.captionEnabled,
+        captionAlign: variant.captionAlign,
+        captionSize: variant.captionSize,
+        vignette: variant.vignette,
+      }
+    : {
+        caption: film.caption ?? 'روی یک پیشخوان، روغن و شیر از دو مسیر به دو قالب کره می‌رسند.',
+        captionEnabled: film.captionEnabled,
+        captionAlign: film.captionAlign,
+        captionSize: film.captionSize,
+        vignette: film.vignette,
+      }
   const melt = home.melt ?? {}
   const meltVideo = mediaOf(melt.video) ?? mediaOf(melt.videoMobile)
   const meltVideoMobile = mediaOf(melt.videoMobile)
@@ -245,11 +259,15 @@ export default async function HomePage() {
       ) : null}
       {film.enabled !== false && scenes.length > 0 ? (
         <div data-butter-hide="">
-          {mark(useVariant ? filmTitle : film.eyebrow || filmTitle, 'leaf')}
+          {mark(useVariant ? filmCaptionSettings.caption : film.eyebrow || filmCaptionSettings.caption, 'leaf')}
           <OriginFilm
             eyebrow={useVariant ? undefined : film.eyebrow}
-            title={filmTitle}
             intro={useVariant ? variant?.intro : film.intro}
+            caption={filmCaptionSettings.caption}
+            captionEnabled={filmCaptionSettings.captionEnabled}
+            captionAlign={filmCaptionSettings.captionAlign}
+            captionSize={filmCaptionSettings.captionSize}
+            vignette={filmCaptionSettings.vignette}
             plantLabel={film.plantLabel}
             animalLabel={film.animalLabel}
             film={filmVideo}

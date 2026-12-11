@@ -915,6 +915,72 @@
   display: none;
 }
 
+/* caption over the top of the movie + vintage dark edges on all four sides */
+.film-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--nk-bg) 88%, transparent) 0%, transparent var(--film-vignette, 16%)),
+    linear-gradient(to top, color-mix(in oklab, var(--nk-bg) 88%, transparent) 0%, transparent var(--film-vignette, 16%)),
+    linear-gradient(to right, color-mix(in oklab, var(--nk-bg) 88%, transparent) 0%, transparent var(--film-vignette, 16%)),
+    linear-gradient(to left, color-mix(in oklab, var(--nk-bg) 88%, transparent) 0%, transparent var(--film-vignette, 16%));
+}
+.film-caption {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--header-h, 4.5rem) + clamp(0.75rem, 2.5svh, 1.5rem));
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  margin: 0 auto;
+  max-width: 44rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--nk-text);
+  text-wrap: balance;
+  pointer-events: none;
+  text-shadow: 0 2px 14px color-mix(in oklab, var(--nk-bg) 85%, transparent);
+}
+.film-caption[data-size='small'] {
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+}
+.film-caption[data-size='medium'] {
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+}
+.film-caption[data-size='large'] {
+  font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+}
+.film-caption[data-align='start'] {
+  inset-inline-start: clamp(1.25rem, 5vw, 4rem);
+  inset-inline-end: auto;
+  margin-inline: 0;
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+  text-align: start;
+}
+.film-caption[data-align='end'] {
+  inset-inline-end: clamp(1.25rem, 5vw, 4rem);
+  inset-inline-start: auto;
+  margin-inline: 0;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+  text-align: end;
+}
+/* list mode (no JS / reduced motion): the caption sits above the plain video instead of overlaying it */
+.film[data-mode='list'] .film-stage {
+  position: relative;
+}
+.film[data-mode='list'] .film-caption {
+  position: static;
+  margin: 0 auto clamp(1rem, 3vw, 2rem);
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+.film[data-mode='list'] .film-vignette {
+  display: none;
+}
+
 /* progress line */
 .film-path {
   position: absolute;
