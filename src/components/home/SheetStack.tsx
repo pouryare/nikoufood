@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 
 /**
  * Two sections laid like sheets of paper: the first one stays where it is while the second slides up
- * over it; the one underneath shrinks a little and gets darker as it is covered. Used for the table
- * and the brands. With only one of them on the page, or with reduced motion, they simply follow each other.
+ * over it; the one underneath shrinks a little and gets darker as it is covered. Used for the brands
+ * and products. With only one of them on the page, or with reduced motion, they simply follow each other.
  */
 export function SheetStack({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)

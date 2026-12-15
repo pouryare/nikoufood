@@ -10,7 +10,7 @@ const SAMPLES = 480
 type Sample = { x: number; y: number; l: number }
 
 /**
- * One thin line of melted gold that runs down the home page after the film and ties the sections
+ * One thin line of melted gold that runs down the home page after the introduction and ties the sections
  * together. It runs in the side margin, dips into each section's small gold label (anything marked
  * `data-thread`) and lights it as it arrives, and ends in a drop under the last button
  * (`data-thread="end"`). The line draws itself as the visitor scrolls; on phones it stays close to the edge.
@@ -76,7 +76,7 @@ export function GoldenThread({ children }: { children: ReactNode }) {
         : Math.min(contentRight + 76, (contentRight + w) / 2)
       const dip = phone ? 34 : 70
 
-      // It comes out of the middle, where the film's line was, and moves to the margin before any text starts.
+      // It comes out of the middle, and moves to the margin before any text starts.
       // (Phones have no room above the first label, so there it simply starts in the margin.)
       let d = phone
         ? `M${gutter.toFixed(1)} 0`
