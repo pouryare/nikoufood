@@ -15,13 +15,14 @@ import {
   textarea,
 } from '../fields/helpers'
 import { revalidateGlobalChange } from '../hooks/revalidate'
+import { applyUploadEditsGlobal } from '../hooks/apply-upload-edits'
 
 const page = (slug: string, label: string, fields: GlobalConfig['fields']): GlobalConfig => ({
   slug,
   label,
   admin: { group: 'صفحه‌ها' },
   access: { read: anyone, update: isStaff },
-  hooks: { afterChange: [revalidateGlobalChange] },
+  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange] },
   fields,
 })
 
