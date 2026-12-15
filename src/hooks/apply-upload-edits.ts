@@ -13,7 +13,7 @@ import type { CollectionBeforeOperationHook, GlobalBeforeOperationHook } from 'p
  */
 
 type UploadEdits = {
-  crop?: { x: number; y: number }
+  crop?: { x: number; y: number; width?: number; height?: number }
   focalPoint?: { x: number; y: number }
   widthInPixels?: number
   heightInPixels?: number
@@ -38,7 +38,9 @@ function parseUploadEdits(raw: unknown): UploadEdits | null {
   if (crop) {
     const x = num(crop.x)
     const y = num(crop.y)
-    if (x !== undefined && y !== undefined) edits.crop = { x, y }
+    const wPct = num(crop.width)
+    const hPct = num(crop.height)
+    if (x !== undefined && y !== undefined) edits.crop = { x, y, ...(wPct !== undefined ? { width: wPct } : {}), ...(hPct !== undefined ? { height: hPct } : {}) }
   }
   const w = num(e.widthInPixels)
   const h = num(e.heightInPixels)
@@ -95,7 +97,31 @@ export async function applyUploadEdits(req: { payload?: unknown; query?: Record<
   for (const id of mediaIds) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (payload.update as any)({ collection: 'media', id, data: {}, req: { ...req, query: { ...query, uploadEdits: edits } } })
+      const doc = await (payload.findByID as any)?.({ collection: 'media', id, depth: 0, req, overrideAccess: true })
+      const dw = num((doc as { width?: unknown })?.width)
+      const dh = num((doc as { height?: unknown })?.height)
+      const target: UploadEdits = {}
+      if (edits.focalPoint) target.focalPoint = edits.focalPoint
+      // Only the photo the editor actually cropped carries pixel dims matching its own size.
+      // Applying those pixels to any other photo makes sharp fail: "extract_area: bad extract area".
+      const isCropTarget = edits.crop && dw !== undefined && dh !== undefined && edits.widthInPixels !== undefined && edits.heightInPixels !== undefined && edits.widthInPixels === dw && edits.heightInPixels === dh
+      if (isCropTarget && edits.crop) {
+        // Recompute pixels from the percent crop so the extract area is always inside this image.
+        const wPct = edits.crop.width ?? 100
+        const hPct = edits.crop.height ?? 100
+        const pw = Math.min(dw, Math.max(1, Math.round((wPct / 100) * dw)))
+        const ph = Math.min(dh, Math.max(1, Math.round((hPct / 100) * dh)))
+        const left = Math.min(dw - pw, Math.max(0, Math.floor((edits.crop.x / 100) * dw)))
+        const top = Math.min(dh - ph, Math.max(0, Math.floor((edits.crop.y / 100) * dh)))
+        target.crop = { x: dw ? (left / dw) * 100 : 0, y: dh ? (top / dh) * 100 : 0 }
+        target.widthInPixels = pw
+        target.heightInPixels = ph
+      }
+      if (!target.focalPoint && !target.crop) continue
+      // Fresh request (no shared transaction/id) so a failure here can never abort the parent save.
+      const freshReq: Record<string, unknown> = { ...(req as Record<string, unknown>), transactionID: undefined, query: { ...query, uploadEdits: target } }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (payload.update as any)({ collection: 'media', id, data: {}, req: freshReq })
     } catch (err) {
       payload.logger?.error(err, 'applyUploadEdits: forwarding uploadEdits to media failed')
     }
