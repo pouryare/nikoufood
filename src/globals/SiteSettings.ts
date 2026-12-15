@@ -5,6 +5,7 @@ import { PERSIAN_MONTHS } from '../lib/holidays'
 import { MOODS } from '../lib/moods'
 import { SOUNDS } from '../lib/sound-names'
 import { revalidateGlobalChange } from '../hooks/revalidate'
+import { applyUploadEditsGlobal } from '../hooks/apply-upload-edits'
 
 const persianMonth = (name: string, label: string): Field => ({
   name,
@@ -20,7 +21,7 @@ export const SiteSettings: GlobalConfig = {
   label: 'تنظیمات سایت',
   admin: { group: 'تنظیمات' },
   access: { read: anyone, update: isStaff },
-  hooks: { afterChange: [revalidateGlobalChange] },
+  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange] },
   fields: [
     {
       type: 'tabs',
