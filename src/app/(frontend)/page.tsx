@@ -152,133 +152,144 @@ export default async function HomePage() {
   const table = <TableSection table={home.table ?? {}} butterStop={stopAt('table')} nooshJan={fx.nooshJan} />
   const brands = <BrandsSection head={home.brands ?? {}} mark={mark(home.brands?.eyebrow || home.brands?.title, 'award')} />
 
-  const afterFilm = (
+  const portfolioSheets = (
     <>
-      {mark(home.intro?.eyebrow || home.intro?.title, 'sparkle')}
-      <IntroSection
-        {...(home.intro ?? {})}
-        wordLight={fx.wordLight}
-        rollingNumbers={fx.rollingNumbers}
-        butterStop={stopAt('intro')}
-      />
-      {home.sizes?.enabled !== false ? mark(home.sizes?.title || SIZES_TEXTS.title, 'grid') : null}
-      <SizesSection sizes={home.sizes ?? {}} butterStop={stopAt('sizes')} />
-      {mark(home.products?.eyebrow || home.products?.title, 'box')}
-      <ProductsSection
-        head={home.products ?? {}}
-        ctaLabel={home.products?.ctaLabel}
-        // The market finder below shows the same markets as a big list, so the moving band steps aside for it.
-        showMarkets={home.products?.showMarkets !== false && !finderOn}
-        showroom={fx.showroom}
-      />
-      {finderOn ? mark(home.finder?.title || FINDER_TEXTS.title, 'store') : null}
-      <FinderSection finder={home.finder ?? {}} butterStop={stopAt('finder')} />
-      {home.kitchenDay?.enabled !== false ? mark(home.kitchenDay?.eyebrow || KITCHEN_TEXTS.eyebrow, 'sun') : null}
-      <KitchenDaySection day={home.kitchenDay ?? {}} />
-      {tableOn ? mark(home.table?.eyebrow || TABLE_TEXTS.eyebrow, 'utensils') : null}
-      {fx.sheetStack ? (
-        <SheetStack>
-          {table}
-          {brands}
-        </SheetStack>
-      ) : (
-        <>
-          {table}
-          {brands}
-        </>
-      )}
-      {mark(dist.eyebrow || dist.title, 'truck')}
-      <NetworkSection
-        head={dist}
-        tehranCards={[
-          { title: 'تهران: نیکو اعتماد', text: dist.tehranText ?? 'در تهران، محصولات نیکو اعتماد به‌صورت مستقیم توسط خود شرکت نیکو اعتماد توزیع می‌شوند.' },
-        ]}
-        others={{ title: dist.provincesTitle, text: dist.provincesText }}
-        cta={{ label: home.map?.ctaLabel, href: '/network' }}
-        route={
-          dist.routeEnabled !== false
-            ? {
-                steps: routeSteps,
-                label: dist.title || ROUTE_STEPS.map((step) => step.short).join('، '),
+      {brands}
+      <div>
+        {mark(home.products?.eyebrow || home.products?.title, 'box')}
+        <ProductsSection
+          head={home.products ?? {}}
+          ctaLabel={home.products?.ctaLabel}
+          // The market finder below shows the same markets as a big list, so the moving band steps aside for it.
+          showMarkets={home.products?.showMarkets !== false && !finderOn}
+          showroom={fx.showroom}
+        />
+      </div>
+    </>
+  )
+
+  const story = (
+    <>
+      <div id="brand-portfolio">
+        {fx.sheetStack ? <SheetStack>{portfolioSheets}</SheetStack> : portfolioSheets}
+        {home.sizes?.enabled !== false ? mark(home.sizes?.title || SIZES_TEXTS.title, 'grid') : null}
+        <SizesSection sizes={home.sizes ?? {}} butterStop={stopAt('sizes')} />
+      </div>
+      <div id="product-journey">
+        {/* The melt shows only once its clip has been uploaded in the CMS. */}
+        {melt.enabled !== false && meltVideo ? (
+          <div data-butter-hide="">
+            <MeltStep
+              video={{ url: meltVideo.url }}
+              videoMobile={
+                meltVideoMobile && meltVideoMobile.url !== meltVideo.url
+                  ? { url: meltVideoMobile.url }
+                  : null
               }
-            : null
-        }
-      />
-      {mark(home.trust?.eyebrow || home.trust?.title, 'shield')}
-      <TrustSection
-        head={home.trust ?? {}}
-        items={home.trust?.items}
-        bigWord={trustWord}
-        bento={fx.bento}
-      />
-      {home.partnership?.enabled !== false ? mark(home.partnership?.eyebrow || home.partnership?.title, 'handshake') : null}
-      <PartnershipSection head={home.partnership ?? {}} />
-      {chat.onHome !== false ? mark(chat.eyebrow || CHAT_TEXTS.eyebrow, 'chat') : null}
-      <ChatSection place="home" />
-      <CtaBand
-        title={home.finalCta?.title}
-        text={home.finalCta?.text}
-        actions={[home.finalCta?.primary, home.finalCta?.secondary, home.finalCta?.tertiary]}
-      />
+              line={melt.line ?? MELT_LINE}
+            />
+          </div>
+        ) : null}
+        {film.enabled !== false && scenes.length > 0 ? (
+          <div data-butter-hide="">
+            {mark(useVariant ? filmCaptionSettings.caption : film.eyebrow || filmCaptionSettings.caption, 'leaf')}
+            <OriginFilm
+              eyebrow={useVariant ? undefined : film.eyebrow}
+              intro={useVariant ? variant?.intro : film.intro}
+              caption={filmCaptionSettings.caption}
+              captionEnabled={filmCaptionSettings.captionEnabled}
+              captionAlign={filmCaptionSettings.captionAlign}
+              captionSize={filmCaptionSettings.captionSize}
+              vignette={filmCaptionSettings.vignette}
+              plantLabel={film.plantLabel}
+              animalLabel={film.animalLabel}
+              film={filmVideo}
+              filmMobile={filmVideoMobile}
+              scenes={scenes}
+              chapterStarts={chapterStarts}
+              containFilm={useVariant}
+            />
+          </div>
+        ) : null}
+      </div>
+      <div id="product-experience">
+        {finderOn ? mark(home.finder?.title || FINDER_TEXTS.title, 'store') : null}
+        <FinderSection finder={home.finder ?? {}} butterStop={stopAt('finder')} />
+        {home.kitchenDay?.enabled !== false ? mark(home.kitchenDay?.eyebrow || KITCHEN_TEXTS.eyebrow, 'sun') : null}
+        <KitchenDaySection day={home.kitchenDay ?? {}} />
+        {tableOn ? mark(home.table?.eyebrow || TABLE_TEXTS.eyebrow, 'utensils') : null}
+        {table}
+      </div>
+      <div id="business-capabilities">
+        {mark(home.trust?.eyebrow || home.trust?.title, 'shield')}
+        <TrustSection
+          head={home.trust ?? {}}
+          items={home.trust?.items}
+          bigWord={trustWord}
+          bento={fx.bento}
+        />
+        {mark(dist.eyebrow || dist.title, 'truck')}
+        <NetworkSection
+          head={dist}
+          tehranCards={[
+            { title: 'تهران: نیکو اعتماد', text: dist.tehranText ?? 'در تهران، محصولات نیکو اعتماد به‌صورت مستقیم توسط خود شرکت نیکو اعتماد توزیع می‌شوند.' },
+          ]}
+          others={{ title: dist.provincesTitle, text: dist.provincesText }}
+          cta={{ label: home.map?.ctaLabel, href: '/network' }}
+          route={
+            dist.routeEnabled !== false
+              ? {
+                  steps: routeSteps,
+                  label: dist.title || ROUTE_STEPS.map((step) => step.short).join('، '),
+                }
+              : null
+          }
+        />
+        {home.partnership?.enabled !== false ? mark(home.partnership?.eyebrow || home.partnership?.title, 'handshake') : null}
+        <PartnershipSection head={home.partnership ?? {}} />
+      </div>
+      <div id="conversion">
+        {chat.onHome !== false ? mark(chat.eyebrow || CHAT_TEXTS.eyebrow, 'chat') : null}
+        <ChatSection place="home" />
+        <CtaBand
+          title={home.finalCta?.title}
+          text={home.finalCta?.text}
+          actions={[home.finalCta?.primary, home.finalCta?.secondary, home.finalCta?.tertiary]}
+        />
+      </div>
     </>
   )
 
   return (
     <>
-      {mark(ui.touches.mapStart, 'home')}
-      <Hero
-        brandName={settings.brandName}
-        eyebrow={hero.eyebrow}
-        words={[hero.wordTop || '', hero.wordMiddle || '', hero.wordBottom || '']}
-        subtitle={hero.subtitle}
-        primaryCta={hero.primaryCta}
-        secondaryCta={hero.secondaryCta}
-        image={mediaOf(hero.image)}
-        butterVariant={hero.butterVariant ?? undefined}
-        puddleShow={hero.puddleShow === true}
-        takeover={heroTakeover}
-        enable3D={settings.enable3D !== false}
-        scrollHint={ui.common.scrollHint}
-        accentFrom={colors.logoFrom}
-        accentTo={colors.logoTo}
-        butterStop={stopAt('hero')}
-      />
-      {/* The melt shows only once its clip has been uploaded in the CMS. */}
-      {melt.enabled !== false && meltVideo ? (
-        <div data-butter-hide="">
-          <MeltStep
-            video={{ url: meltVideo.url }}
-            videoMobile={
-              meltVideoMobile && meltVideoMobile.url !== meltVideo.url
-                ? { url: meltVideoMobile.url }
-                : null
-            }
-            line={melt.line ?? MELT_LINE}
-          />
-        </div>
-      ) : null}
-      {film.enabled !== false && scenes.length > 0 ? (
-        <div data-butter-hide="">
-          {mark(useVariant ? filmCaptionSettings.caption : film.eyebrow || filmCaptionSettings.caption, 'leaf')}
-          <OriginFilm
-            eyebrow={useVariant ? undefined : film.eyebrow}
-            intro={useVariant ? variant?.intro : film.intro}
-            caption={filmCaptionSettings.caption}
-            captionEnabled={filmCaptionSettings.captionEnabled}
-            captionAlign={filmCaptionSettings.captionAlign}
-            captionSize={filmCaptionSettings.captionSize}
-            vignette={filmCaptionSettings.vignette}
-            plantLabel={film.plantLabel}
-            animalLabel={film.animalLabel}
-            film={filmVideo}
-            filmMobile={filmVideoMobile}
-            scenes={scenes}
-            chapterStarts={chapterStarts}
-            containFilm={useVariant}
-          />
-        </div>
-      ) : null}
-      {fx.goldenThread ? <GoldenThread>{afterFilm}</GoldenThread> : afterFilm}
+      <div id="company-identity">
+        {mark(ui.touches.mapStart, 'home')}
+        <Hero
+          brandName={settings.brandName}
+          eyebrow={hero.eyebrow}
+          words={[hero.wordTop || '', hero.wordMiddle || '', hero.wordBottom || '']}
+          subtitle={hero.subtitle}
+          primaryCta={hero.primaryCta}
+          secondaryCta={hero.secondaryCta}
+          image={mediaOf(hero.image)}
+          butterVariant={hero.butterVariant ?? undefined}
+          puddleShow={hero.puddleShow === true}
+          takeover={heroTakeover}
+          enable3D={settings.enable3D !== false}
+          scrollHint={ui.common.scrollHint}
+          accentFrom={colors.logoFrom}
+          accentTo={colors.logoTo}
+          butterStop={stopAt('hero')}
+        />
+        {mark(home.intro?.eyebrow || home.intro?.title, 'sparkle')}
+        <IntroSection
+          {...(home.intro ?? {})}
+          wordLight={fx.wordLight}
+          rollingNumbers={fx.rollingNumbers}
+          butterStop={stopAt('intro')}
+        />
+      </div>
+      {fx.goldenThread ? <GoldenThread>{story}</GoldenThread> : story}
       {butterStops.length ? <ButterJourney stops={butterStops} tuckAway={!fx.butterEverywhere} continuous={continuousJourney} overlapMode={butterCfg.overlapMode ?? 'gutter'} gapMode={butterCfg.gapMode ?? 'overlay'} curlOrigin={!patHero} /> : null}
       {fx.sectionMap ? <SectionMap labels={{ mapLabel: ui.touches.mapLabel }} /> : null}
     </>
