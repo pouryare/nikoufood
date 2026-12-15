@@ -228,11 +228,11 @@ html[data-fx-molten] .btn-molten[data-variant='primary'][data-pour] {
 .smap-rail {
   position: fixed;
   top: 50%;
+  translate: 0 -50%;
   inset-inline-end: 1rem;
   z-index: 30;
   display: none;
-  gap: 0.25rem;
-  padding: 0.45rem 0.35rem;
+
   border: 1px solid var(--nk-line);
   border-radius: 999px;
   /* Old browsers get a solid panel; modern ones blur the page behind them. */
@@ -249,13 +249,22 @@ html[data-fx-molten] .btn-molten[data-variant='primary'][data-pour] {
 }
 .smap-rail[data-hidden] {
   opacity: 0;
-  transform: translate(-1.5rem, -50%);
+  transform: translateX(-1.5rem);
   pointer-events: none;
 }
 @media (min-width: 64rem) and (min-height: 36rem) {
   .smap-rail {
     display: grid;
   }
+}
+.smap-rail-scroll {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.45rem 0.35rem;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
 }
 .smap-rail button {
   position: relative;
@@ -277,9 +286,9 @@ html[data-fx-molten] .btn-molten[data-variant='primary'][data-pour] {
   color: var(--nk-bg);
 }
 .smap-rail button span {
-  position: absolute;
-  top: 50%;
-  inset-inline-end: calc(100% + 0.7rem);
+  position: fixed;
+  top: var(--smap-tooltip-y);
+  inset-inline-end: calc(100% + 0.35rem);
   padding: 0.3rem 0.7rem;
   border: 1px solid var(--nk-line);
   border-radius: 0.5rem;
