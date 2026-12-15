@@ -102,25 +102,42 @@ export function SectionMap({ labels }: { labels: Labels }) {
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       })
   }
+  const positionTooltip = (button: HTMLButtonElement) => {
+    const rail = button.closest('.smap-rail')
+    if (!rail) return
+    const box = button.getBoundingClientRect()
+    button.style.setProperty('--smap-tooltip-y', `${box.top + box.height / 2 - rail.getBoundingClientRect().top - rail.clientTop}px`)
+  }
+
   const fa = (n: number) => n.toLocaleString('fa-IR')
   const now = items[current] ?? items[0]
 
   return (
     <>
       <nav className="smap-rail" aria-label={labels.mapLabel} data-hidden={hidden ? '' : undefined}>
-        {items.map((item, i) => (
-          <button
-            key={`${item.label}-${i}`}
-            type="button"
-            onClick={() => go(i)}
-            aria-current={i === current ? 'true' : undefined}
-            aria-label={item.label}
-            tabIndex={hidden ? -1 : undefined}
-          >
-            <Icon name={item.icon} size={16} />
-            <span aria-hidden>{item.label}</span>
-          </button>
-        ))}
+        <div
+          className="smap-rail-scroll"
+          data-lenis-prevent=""
+          onScroll={(event) => {
+            event.currentTarget.querySelectorAll<HTMLButtonElement>('button:hover, button:focus-visible').forEach(positionTooltip)
+          }}
+        >
+          {items.map((item, i) => (
+            <button
+              key={`${item.label}-${i}`}
+              type="button"
+              onClick={() => go(i)}
+              onPointerEnter={(event) => positionTooltip(event.currentTarget)}
+              onFocus={(event) => positionTooltip(event.currentTarget)}
+              aria-current={i === current ? 'true' : undefined}
+              aria-label={item.label}
+              tabIndex={hidden ? -1 : undefined}
+            >
+              <Icon name={item.icon} size={16} />
+              <span aria-hidden>{item.label}</span>
+            </button>
+          ))}
+        </div>
       </nav>
 
       <div ref={wrapRef} className="smap-pill-wrap" data-hidden={hidden && !open ? '' : undefined}>
