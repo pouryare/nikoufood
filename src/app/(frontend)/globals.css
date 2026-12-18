@@ -4806,3 +4806,41 @@ html[data-lift] .site-footer {
 .pd-main-img {
   animation: pd-fade 0.45s var(--ease-out-expo) 1;
 }
+
+/* Opt-in homepage scroll experiment. The document remains the vertical scroller. */
+main:has([data-home-hybrid]) :is(.brand-plates, .product-rail) {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-block: 0.5rem 1rem;
+}
+main:has([data-home-hybrid]) :is(.brand-plates, .product-rail) > li {
+  flex: 0 0 76%;
+  scroll-snap-align: start;
+}
+main:has([data-home-hybrid]) .brand-plates[data-lean] > li {
+  transform: none;
+  margin-inline: 0;
+}
+@media (min-width: 48rem) {
+  main:has([data-home-hybrid]) :is(.brand-plates, .product-rail) > li {
+    flex-basis: calc((100% - 2rem) / 3);
+  }
+}
+@media (min-width: 64rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:has([data-home-hybrid]) {
+    scroll-snap-type: y proximity;
+  }
+  main:has([data-home-hybrid]) :is([data-mood="hero"], [data-mood="intro"], [data-mood="table"], .hybrid-final-cta > section) {
+    scroll-snap-align: start;
+  }
+  main:has([data-home-hybrid]) [data-mood="hero"] {
+    scroll-margin-top: calc(-1 * (var(--header-h) + 1.5rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main:has([data-home-hybrid]) :is(.brand-plates, .product-rail) {
+    scroll-snap-type: none;
+  }
+}

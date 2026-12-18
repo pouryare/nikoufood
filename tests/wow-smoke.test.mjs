@@ -126,7 +126,7 @@ test('hero variant: pat geometry + drips + CMS switch + traveller handoff', () =
   assert.match(scene, /function Puddle/, 'Puddle component missing')
   assert.match(read('src/globals/Pages.ts'), /butterVariant/, 'CMS select missing')
   assert.match(read('src/components/home/Hero.tsx'), /butterVariant/, 'Hero threading missing')
-  assert.match(read('src/app/(frontend)/page.tsx'), /patHero/, 'traveller handoff missing')
+  assert.match(read('src/components/home/HomePage.tsx'), /patHero/, 'traveller handoff missing')
   assert.ok(existsSync(path.join(root, 'src/migrations/20261209_010000_hero_butter_variant.ts')), 'migration missing')
 })
 
@@ -191,7 +191,7 @@ test('puddle: CMS puddleShow switch defaults hidden and gates the scene puddle o
   assert.match(pages, /حوضچهٔ کرهٔ آب‌شده/, 'puddleShow Persian label missing')
   const scene = read('src/components/three/ButterHeroScene.tsx')
   assert.match(scene, /puddleShow \? <Puddle/, 'puddle must mount only when puddleShow is on')
-  const page = read('src/app/(frontend)/page.tsx')
+  const page = read('src/components/home/HomePage.tsx')
   assert.match(page, /hero\.puddleShow === true/, 'page must pass puddleShow as strictly-true (default hidden)')
   assert.ok(existsSync(path.join(root, 'src/migrations/20261210_010000_hero_puddle_show.ts')), 'puddle migration missing')
   assert.match(read('src/migrations/index.ts'), /20261210_010000_hero_puddle_show/, 'puddle migration not registered')

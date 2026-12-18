@@ -17,10 +17,11 @@ import { prefersReducedMotion } from '@/lib/webgl'
  */
 export function SmoothScroll() {
   const pathname = usePathname()
+  const hybrid = pathname === '/hybrid'
   const ref = useRef<Lenis | null>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (hybrid || prefersReducedMotion()) return
     // Phones and tablets are driven by touch; everything else by a wheel or a trackpad.
     const touch = window.matchMedia('(pointer: coarse)').matches
     gsap.registerPlugin(ScrollTrigger)
@@ -91,7 +92,7 @@ export function SmoothScroll() {
       ref.current = null
       delete (window as Window & { nkLenis?: Lenis }).nkLenis
     }
-  }, [])
+  }, [hybrid])
 
   // A new page starts from wherever the browser put it, not from a glide left over from the last page.
   useEffect(() => {

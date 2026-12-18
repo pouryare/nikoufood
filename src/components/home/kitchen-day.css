@@ -193,3 +193,11 @@
     animation: none;
   }
 }
+
+.kday-scroll-track {
+  padding-block-end: 65svh;
+}
+.kday-scroll-track > .kday {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+}

@@ -417,3 +417,22 @@ html[data-fx-molten] .btn-molten[data-variant='primary'][data-pour] {
     transform: translateY(10px) scale(0.98);
   }
 }
+
+.smap-overall {
+  position: absolute;
+  inset-block: 0.9rem;
+  inset-inline-start: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--nk-line);
+  pointer-events: none;
+}
+.smap-overall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--nk-gold);
+  transform: scaleY(var(--smap-progress, 0));
+  transform-origin: top;
+}

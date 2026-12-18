@@ -4,19 +4,19 @@ import { BrandSplit, type BrandSplitItem } from '@/components/home/BrandSplit'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { getBrands, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
 
-type Props = { head: { eyebrow?: string | null; title?: string | null; text?: string | null }; mark?: ReactNode }
+type Props = { head: { eyebrow?: string | null; title?: string | null; text?: string | null }; mark?: ReactNode; horizontal?: boolean }
 
 /**
  * The company's own brands. Two brands share one wide split screen (each half grows under the mouse
  * and shows its products); any other number of brands shows as large plates that lean like an open book.
  */
-export async function BrandsSection({ head, mark }: Props) {
+export async function BrandsSection({ head, mark, horizontal }: Props) {
   const [brands, products, ui, settings] = await Promise.all([getBrands({ featured: true }), getProducts(), getUi(), getSiteSettings()])
   if (brands.length === 0) return null
   const productsOf = (id: number | string) => products.filter((product) => related(product.brand)?.id === id)
   const countOf = (id: number | string) => productsOf(id).length
 
-  if (brands.length === 2) {
+  if (brands.length === 2 && !horizontal) {
     const items = brands.map(
       (brand): BrandSplitItem => ({
         slug: brand.slug,

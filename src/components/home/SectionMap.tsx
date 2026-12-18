@@ -23,12 +23,13 @@ type Lenisish = { scrollTo: (target: number, opts?: { duration?: number }) => vo
  * («۴ از ۱۲ · محصولات») with a ring that fills as you go; a tap opens the list of sections.
  * It stays out of the way on the first screen and over the footer.
  */
-export function SectionMap({ labels }: { labels: Labels }) {
+export function SectionMap({ labels, showRailProgress }: { labels: Labels; showRailProgress?: boolean }) {
   const [items, setItems] = useState<Item[]>([])
   const [current, setCurrent] = useState(0)
   const [hidden, setHidden] = useState(true)
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const railProgressRef = useRef<HTMLSpanElement>(null)
   const arcRef = useRef<SVGCircleElement>(null)
 
   useEffect(() => {
@@ -55,7 +56,9 @@ export function SectionMap({ labels }: { labels: Labels }) {
       const max = document.documentElement.scrollHeight - h
       // The ring is drawn straight onto the SVG, so scrolling does not re-render the map.
       const arc = arcRef.current
-      if (arc) arc.style.strokeDashoffset = (RING * (1 - (max > 0 ? Math.min(1, window.scrollY / max) : 0))).toFixed(1)
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      if (arc) arc.style.strokeDashoffset = (RING * (1 - progress)).toFixed(1)
+      railProgressRef.current?.style.setProperty('--smap-progress', String(progress))
       const end = main ? main.getBoundingClientRect().bottom < h * 0.85 : false
       setHidden(window.scrollY < h * 0.6 || end)
     }
@@ -138,6 +141,7 @@ export function SectionMap({ labels }: { labels: Labels }) {
             </button>
           ))}
         </div>
+        {showRailProgress ? <span ref={railProgressRef} className="smap-overall" aria-hidden /> : null}
       </nav>
 
       <div ref={wrapRef} className="smap-pill-wrap" data-hidden={hidden && !open ? '' : undefined}>

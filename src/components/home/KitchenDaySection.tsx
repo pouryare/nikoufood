@@ -5,10 +5,10 @@ import { MARKET_ICONS, taxonomyIcon } from '@/lib/icons'
 import type { HomePage, Market } from '@/payload-types'
 import { KitchenDay, type KitchenMeal } from './KitchenDay'
 
-type Props = { day: NonNullable<HomePage['kitchenDay']> }
+type Props = { day: NonNullable<HomePage['kitchenDay']>; scrollStory?: boolean }
 
 /** «یک روز در آشپزخانه»: the heading, then a day that plays by itself in a kitchen window over Tehran. */
-export async function KitchenDaySection({ day }: Props) {
+export async function KitchenDaySection({ day, scrollStory }: Props) {
   if (day.enabled === false) return null
   const [markets, ui] = await Promise.all([getMarkets(), getUi()])
   const market = (m: Market | null | undefined) => (m ? { name: m.name, icon: taxonomyIcon(m, MARKET_ICONS) ?? 'store' } : null)
@@ -24,7 +24,7 @@ export async function KitchenDaySection({ day }: Props) {
       <div className="wrap">
         <SectionHeading eyebrow={head.eyebrow} title={head.title} text={head.text} />
         <div data-reveal className="mt-12">
-          <KitchenDay meals={meals.slice(0, 3)} seconds={day.seconds ?? 21} labels={{ play: ui.toys.play, pause: ui.toys.pause }} />
+          <KitchenDay scrollStory={scrollStory} meals={meals.slice(0, 3)} seconds={day.seconds ?? 21} labels={{ play: ui.toys.play, pause: ui.toys.pause }} />
         </div>
       </div>
     </section>
