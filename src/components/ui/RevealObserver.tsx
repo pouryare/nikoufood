@@ -11,7 +11,7 @@ export function RevealObserver() {
   const pathname = usePathname()
 
   useEffect(() => {
-    const preview = pathname.startsWith('/motion-preview/')
+    const homepage = pathname === '/'
     const reveal = (el: Element) => el.setAttribute('data-revealed', '')
     if (!('IntersectionObserver' in window)) {
       document.querySelectorAll('[data-reveal], .pour').forEach(reveal)
@@ -26,7 +26,7 @@ export function RevealObserver() {
           }
         }
       },
-      preview
+      homepage
         ? { rootMargin: '0px 0px 5% 0px', threshold: 0 }
         : { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
     )
