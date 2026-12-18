@@ -4,6 +4,7 @@ import { BrandsSection } from '@/components/home/BrandsSection'
 import { ButterJourney } from '@/components/home/ButterJourney'
 import { FinderSection } from '@/components/home/FinderSection'
 import { Hero } from '@/components/home/Hero'
+import { IdleScrollHint } from '@/components/home/IdleScrollHint'
 import { IntroSection } from '@/components/home/IntroSection'
 import { KitchenDaySection } from '@/components/home/KitchenDaySection'
 import { MeltStep } from '@/components/home/MeltStep'
@@ -154,7 +155,7 @@ export default async function HomePage({ motion }: { motion?: 'minimal' | 'playf
           ctaLabel={home.products?.ctaLabel}
           // The market finder below shows the same markets as a big list, so the moving band steps aside for it.
           showMarkets={home.products?.showMarkets !== false && !finderOn}
-          showroom={!motion && fx.showroom}
+          showroom={motion !== 'minimal' && fx.showroom}
         />
       </div>
     </>
@@ -200,6 +201,7 @@ export default async function HomePage({ motion }: { motion?: 'minimal' | 'playf
               scenes={scenes}
               chapterStarts={chapterStarts}
               containFilm={useVariant}
+              directScroll={motion === 'playful'}
             />
           </div>
         ) : null}
@@ -287,5 +289,5 @@ export default async function HomePage({ motion }: { motion?: 'minimal' | 'playf
     </>
   )
 
-  return motion ? <div className="contents" data-home-motion={motion}>{page}</div> : page
+  return motion ? <div className="contents" data-home-motion={motion}>{page}{motion === 'playful' ? <IdleScrollHint /> : null}</div> : page
 }

@@ -47,6 +47,7 @@ type Props = {
   film?: { url: string; filesize?: number } | null
   filmMobile?: { url: string; filesize?: number } | null
   chapterStarts?: number[]
+  directScroll?: boolean
   containFilm?: boolean
   scenes: FilmScene[]
 }
@@ -176,7 +177,7 @@ const useMotionAllowed = () =>
  * A scene is a whole view (a step both butters share) or split in two (plant | animal).
  * Without JavaScript, or when the visitor asks for less motion, the same content is a plain list.
  */
-export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, captionAlign, captionSize, vignette, plantLabel, animalLabel, film, filmMobile, scenes, chapterStarts, containFilm }: Props) {
+export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, captionAlign, captionSize, vignette, plantLabel, animalLabel, film, filmMobile, scenes, chapterStarts, containFilm, directScroll = false }: Props) {
   const rootRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const bakedRef = useRef<HTMLVideoElement>(null)
@@ -242,7 +243,7 @@ export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, cap
       }
       const scrub = (video: HTMLVideoElement, k: number) => {
         if (video.preload !== 'auto') video.preload = 'auto'
-        if (video.readyState < 1 || !Number.isFinite(video.duration)) return
+        if (video.seeking || video.readyState < 1 || !Number.isFinite(video.duration)) return
         const target = k * Math.max(0, video.duration - 0.05)
         if (Math.abs(video.currentTime - target) > 0.03) video.currentTime = target
       }
@@ -260,13 +261,13 @@ export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, cap
       }
       bakedProgress.current = p
       seekBaked()
-      rootRef.current?.style.setProperty('--path', Math.min(1, (x + 0.5) / count).toFixed(4))
+      rootRef.current?.style.setProperty('--path', (directScroll ? p : Math.min(1, (x + 0.5) / count)).toFixed(4))
       setCurrent((prev) => {
         const next = Math.min(count - 1, Math.max(0, Math.floor(x + (chapterStarts ? 0 : CHANGE / 2))))
         return next === prev ? prev : next
       })
     },
-    [count, chapterStarts, seekBaked],
+    [count, chapterStarts, directScroll, seekBaked],
   )
 
   useGSAP(
@@ -277,7 +278,7 @@ export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, cap
       const tween = gsap.to(proxy, {
         p: 1,
         ease: 'none',
-        scrollTrigger: { trigger: trackRef.current, start: 'top top', end: 'bottom bottom', scrub: 0.45, onToggle: (self) => setInside(self.isActive) },
+        scrollTrigger: { trigger: trackRef.current, start: 'top top', end: 'bottom bottom', scrub: directScroll ? true : 0.45, onToggle: (self) => setInside(self.isActive) },
         onUpdate: () => render(proxy.p),
       })
       render(tween.scrollTrigger?.progress ?? 0)
@@ -286,7 +287,7 @@ export function OriginFilm({ eyebrow, intro, caption, captionEnabled = true, cap
         tween.kill()
       }
     },
-    { dependencies: [pinned, count, render], scope: rootRef },
+    { dependencies: [pinned, count, directScroll, render], scope: rootRef },
   )
 
   // Each scene can have its own sound (only heard while sound is on).

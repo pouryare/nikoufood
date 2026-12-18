@@ -4892,3 +4892,43 @@ html[data-lift] .site-footer {
     100% { opacity: 1; transform: none; }
   }
 }
+
+.idle-scroll-hint {
+  position: fixed;
+  inset-inline-start: 50%;
+  bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+  translate: 50% 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2.75rem;
+  border: 1px solid var(--nk-gold);
+  border-radius: 2rem;
+  color: var(--nk-gold);
+  background-color: var(--nk-bg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+.idle-scroll-hint[data-visible] { opacity: 1; }
+
+.idle-scroll-hint i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-block-end: 2px solid currentColor;
+  border-inline-start: 2px solid currentColor;
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .idle-scroll-hint[data-visible] i {
+    animation: idle-scroll-down 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes idle-scroll-down {
+  0%, 100% { translate: 0 -0.2rem; }
+  50% { translate: 0 0.25rem; }
+}
