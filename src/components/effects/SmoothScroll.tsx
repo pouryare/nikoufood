@@ -20,7 +20,7 @@ export function SmoothScroll() {
   const ref = useRef<Lenis | null>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (pathname === '/' || prefersReducedMotion()) return
     // Phones and tablets are driven by touch; everything else by a wheel or a trackpad.
     const touch = window.matchMedia('(pointer: coarse)').matches
     gsap.registerPlugin(ScrollTrigger)

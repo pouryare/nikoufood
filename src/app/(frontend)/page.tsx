@@ -4,6 +4,7 @@ import { BrandsSection } from '@/components/home/BrandsSection'
 import { ButterJourney } from '@/components/home/ButterJourney'
 import { FinderSection } from '@/components/home/FinderSection'
 import { Hero } from '@/components/home/Hero'
+import { IdleScrollHint } from '@/components/home/IdleScrollHint'
 import { IntroSection } from '@/components/home/IntroSection'
 import { KitchenDaySection } from '@/components/home/KitchenDaySection'
 import { MeltStep } from '@/components/home/MeltStep'
@@ -23,8 +24,9 @@ import { effectsOf } from '@/lib/effects'
 import { BUTTER_STOPS, FINDER_TEXTS, KITCHEN_TEXTS, MELT_LINE, ROUTE_STEPS, SIZES_TEXTS, TABLE_TEXTS, TRUST_BIG_WORD } from '@/lib/home-defaults'
 import { CHAT_TEXTS } from '@/lib/chat-defaults'
 import { iconName, type IconName } from '@/components/ui/Icon'
-import { pageMetadata } from '@/lib/seo'
 import { themeColors } from '@/lib/theme'
+
+import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata() {
   const [home, settings] = await Promise.all([getHomePage(), getSiteSettings()])
@@ -208,6 +210,7 @@ export default async function HomePage() {
               scenes={scenes}
               chapterStarts={chapterStarts}
               containFilm={useVariant}
+              directScroll
             />
           </div>
         ) : null}
@@ -261,7 +264,7 @@ export default async function HomePage() {
   )
 
   return (
-    <>
+    <div className="contents" data-home-motion="playful">
       <div id="company-identity">
         {mark(ui.touches.mapStart, 'home')}
         <Hero
@@ -292,6 +295,7 @@ export default async function HomePage() {
       {fx.goldenThread ? <GoldenThread>{story}</GoldenThread> : story}
       {butterStops.length ? <ButterJourney stops={butterStops} tuckAway={!fx.butterEverywhere} continuous={continuousJourney} overlapMode={butterCfg.overlapMode ?? 'gutter'} gapMode={butterCfg.gapMode ?? 'overlay'} curlOrigin={!patHero} /> : null}
       {fx.sectionMap ? <SectionMap labels={{ mapLabel: ui.touches.mapLabel }} /> : null}
-    </>
+      <IdleScrollHint />
+    </div>
   )
 }
