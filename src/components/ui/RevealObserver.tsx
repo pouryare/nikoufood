@@ -11,6 +11,7 @@ export function RevealObserver() {
   const pathname = usePathname()
 
   useEffect(() => {
+    const preview = pathname.startsWith('/motion-preview/')
     const reveal = (el: Element) => el.setAttribute('data-revealed', '')
     if (!('IntersectionObserver' in window)) {
       document.querySelectorAll('[data-reveal], .pour').forEach(reveal)
@@ -25,7 +26,9 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      preview
+        ? { rootMargin: '0px 0px 5% 0px', threshold: 0 }
+        : { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
     )
     const scan = () => document.querySelectorAll('[data-reveal]:not([data-revealed]), .pour:not([data-revealed])').forEach((el) => io.observe(el))
     scan()
