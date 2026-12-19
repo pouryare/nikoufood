@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { mediaOf } from './cms'
 import { absoluteUrl } from './site'
+import { socialCardFor } from './social-cards'
 
 type SeoGroup = { title?: string | null; description?: string | null; image?: unknown } | null | undefined
 
@@ -26,16 +27,20 @@ const trim = (value: string | null | undefined, max: number) => {
 export function pageMetadata({ title, description, path, meta, image, type = 'website', noIndex }: Input): Metadata {
   const finalTitle = trim(meta?.title || title, 70) || undefined
   const finalDescription = trim(meta?.description || description, 170) || undefined
-  const shareImage = mediaOf(meta?.image) ?? mediaOf(image)
-  const images = shareImage ? [{ url: absoluteUrl(shareImage.url), width: shareImage.width, height: shareImage.height, alt: shareImage.alt || finalTitle }] : undefined
+  const card = socialCardFor(path)
+  const socialTitle = trim(card.isLanding ? card.title : meta?.title || title || card.title, 70)
+  const socialDescription = trim(card.isLanding ? card.description : meta?.description || description || card.description, 170)
+  const shareImage = card.isLanding ? null : mediaOf(meta?.image) ?? mediaOf(image)
+  const images = shareImage ? [{ url: absoluteUrl(shareImage.url), width: shareImage.width, height: shareImage.height, alt: shareImage.alt || socialTitle }]
+    : [{ url: absoluteUrl(card.image), width: 1200, height: 630, alt: card.title }]
 
   return {
     // Left out (not set to undefined) when empty, so the site-wide title and description still apply.
     ...(finalTitle ? { title: finalTitle } : {}),
     ...(finalDescription ? { description: finalDescription } : {}),
     alternates: { canonical: path },
-    openGraph: { type, title: finalTitle, description: finalDescription, url: path, ...(images ? { images } : {}) },
-    twitter: { card: 'summary_large_image', title: finalTitle, description: finalDescription, ...(images ? { images: images.map((i) => i.url) } : {}) },
+    openGraph: { type, title: socialTitle, description: socialDescription, url: absoluteUrl(path), siteName: 'نیکو اعتماد', locale: 'fa_IR', images },
+    twitter: { card: 'summary_large_image', title: socialTitle, description: socialDescription, images },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
   }
 }

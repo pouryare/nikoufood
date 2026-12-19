@@ -2531,12 +2531,12 @@ html.lenis body {
   position: relative;
 }
 .thread-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
+  position: fixed;
+  inset: 0;
   z-index: 3;
   width: 100%;
-  overflow: visible;
+  height: 100%;
+  overflow: hidden;
   pointer-events: none;
 }
 .thread-base,
@@ -2544,52 +2544,26 @@ html.lenis body {
 .thread-line {
   fill: none;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .thread-base {
-  stroke: color-mix(in oklab, var(--nk-gold) 12%, transparent);
+  stroke: color-mix(in oklab, var(--nk-gold) 22%, transparent);
   stroke-width: 1;
 }
 .thread-glow {
-  stroke: color-mix(in oklab, var(--nk-gold) 22%, transparent);
-  stroke-width: 6;
+  stroke: color-mix(in oklab, var(--nk-gold) 16%, transparent);
+  stroke-width: 5;
 }
 .thread-line {
   stroke: var(--nk-gold);
-  stroke-width: 1.6;
-}
-.thread-head {
-  /* Fixed to the screen, so scrolling never moves it up or down; the script slides it sideways. */
-  position: fixed;
-  top: -16px;
-  left: -16px;
-  z-index: 3;
-  width: 32px;
-  height: 32px;
-  pointer-events: none;
-  will-change: transform, opacity;
-  transition: opacity 0.4s var(--ease-out-quart);
-}
-.thread-head svg {
-  display: block;
-  overflow: visible;
+  stroke-width: 1.5;
 }
 .thread-head-core {
   fill: var(--nk-cream);
 }
-.thread-drop {
-  fill: var(--nk-gold);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.2);
-  transition:
-    opacity 0.5s var(--ease-out-quart),
-    transform 0.9s var(--ease-out-expo);
-}
-.thread-zone[data-thread-done] .thread-drop {
-  opacity: 1;
-  transform: scale(1);
+@media (prefers-reduced-motion: reduce) {
+  .thread-head {
+    display: none;
+  }
 }
 /* A label the thread has reached lights up: its small dash grows and glows. */
 .eyebrow[data-thread]::before {

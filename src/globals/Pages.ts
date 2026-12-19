@@ -507,6 +507,9 @@ export const NetworkPage = page('network-page', 'شبکه توزیع و نمای
     fields: [
       text('title', 'عنوان'),
       textarea('text', 'متن'),
+      textarea('officeText', 'معرفی دفتر مرکزی نیکو در تهران'),
+      textarea('eastText', 'راهنمای پخش شرق تهران'),
+      textarea('westText', 'راهنمای پخش غرب تهران'),
       text('partnerName', 'نام نمایندگان پخش تهران (مثلاً «طعمینو، ارس»)', { defaultValue: 'طعمینو، ارس' }),
       image('partnerLogo', 'لوگوی شرکت پخش'),
       text('partnerUrl', 'نشانی وب‌سایت'),

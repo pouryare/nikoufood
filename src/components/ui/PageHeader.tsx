@@ -8,6 +8,7 @@ type Props = {
   eyebrow?: string | null
   title: string
   intro?: string | null
+  lead?: string | null
   /** Where this page sits, e.g. [{ name: 'محصولات', path: '/products' }]; the home link is added in front. */
   trail?: { name: string; path: string }[]
   homeLabel: string
@@ -16,7 +17,7 @@ type Props = {
 }
 
 /** The opening of every inner page: breadcrumb, eyebrow, big title and a short introduction. */
-export function PageHeader({ eyebrow, title, intro, trail = [], homeLabel, visual }: Props) {
+export function PageHeader({ eyebrow, title, intro, lead, trail = [], homeLabel, visual }: Props) {
   const crumbs = [{ name: homeLabel, path: '/' }, ...trail]
   return (
     <header className="page-header">
@@ -54,6 +55,7 @@ export function PageHeader({ eyebrow, title, intro, trail = [], homeLabel, visua
                 <RiseText text={title} />
               </span>
             </h1>
+            {lead ? <p className="mt-6 text-h3" data-reveal>{lead}</p> : null}
             {intro ? (
               <p data-reveal style={{ '--i': 3 } as CSSProperties} className="rise-text mt-7 max-w-2xl text-lead text-muted">
                 {intro}

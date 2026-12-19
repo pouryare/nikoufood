@@ -8,7 +8,7 @@ import { leadSchemas, type FormState, type LeadType } from '@/lib/forms'
 import { hashIp, isRecentDuplicate, LIMITS, notifyAdmins, tooManySubmissions } from '@/lib/leads'
 import { SITE_URL } from '@/lib/site'
 
-const GENERIC_ERROR = 'ارسال با مشکل روبه‌رو شد. لطفاً چند دقیقه دیگر دوباره تلاش کنید یا با ما تماس بگیرید.'
+const GENERIC_ERROR = 'درخواستتان ثبت نشد. یک بار دیگر تلاش کنید.'
 
 /**
  * One server action for every public form. Everything is validated again here:
