@@ -39,3 +39,21 @@ Before applying, confirm that nobody has added new product specifications since 
 4. Monitor sitemap fetches and the Page indexing report. Combined filters are intentionally excluded. Articles enter the sitemap when the existing CMS visibility rules allow them.
 
 [Google property verification](https://support.google.com/webmasters/answer/9008080) · [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+
+### تنظیم اتصال سرویس‌ها از Payload
+
+After deploying the integrations migration, open **تنظیمات ← تنظیمات سایت ← جست‌وجو و آمارگیری** as an administrator. Save IDs only. The site builds the supported tags itself.
+
+| Service | Enter in Payload | Finish in the provider account |
+|---|---|---|
+| Google Search Console | For the URL-prefix HTML-tag method, enter the `content` value of `google-site-verification`. A CMS value takes precedence over the older environment setting. | Click Verify, then submit `https://nikoufood.ir/sitemap.xml`. For a Domain property, use DNS TXT verification instead. |
+| Bing Webmaster Tools | Enter the `content` value of `msvalidate.01` if using HTML-meta verification. | Click Verify and submit the sitemap. The Google Search Console import and DNS methods are also account-side options. |
+| Brave Search | No installation ID is required. | Keep public content crawlable and keep the sitemap current. Indexing is determined by Brave. |
+| Google Analytics 4 | Enter the web stream's `G-…` measurement ID for a direct install. | Check Realtime or DebugView after accepting analytics. For client-side navigation, keep history-based page changes enabled in the web stream's Enhanced Measurement settings if you rely on automatic page views. |
+| Google Tag Manager | Enter the web container's `GTM-…` ID. When present, it replaces direct GA4 loading. | Configure and publish your container. Configure GA4 there if needed. |
+| Microsoft Clarity | Enter the project ID from Setup. Leave this blank if Clarity already runs from your GTM container. | Check the live project after a consented visit. Verify masking and avoid sending form contents to analytics. |
+| Yandex Webmaster and Pinterest | Enter the respective `content` verification token. | Complete verification in the provider account. |
+
+Enable آمارگیری in Payload when ready. Tracking is blocked by default until the visitor accepts via the analytics control. The preference can be changed from the footer. Verification tags appear in the public HTML regardless of analytics consent. The code does not install a GTM no-JavaScript iframe, so the consent control is never bypassed. Test the configuration using non-production identifiers and do not paste arbitrary JavaScript or account secrets into these fields.
+
+[Brave Search crawler](https://search.brave.com/help/brave-search-crawler)

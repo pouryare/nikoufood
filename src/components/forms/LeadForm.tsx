@@ -81,7 +81,7 @@ function Form({ type, fields, provinces = [], defaultProvince, businessTypes = [
   const labelOf = (name: string) => labels[name as keyof typeof labels] as string
 
   return (
-    <form action={send} noValidate className="panel grid gap-6 p-6 md:p-10">
+    <form action={send} data-clarity-mask="true" noValidate className="panel grid gap-6 p-6 md:p-10">
       {copy.title ? <h2 className="text-h3">{copy.title}</h2> : null}
       {copy.intro ? <p className="-mt-3 text-muted">{copy.intro}</p> : null}
 

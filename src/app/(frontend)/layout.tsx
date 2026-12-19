@@ -16,6 +16,7 @@ import { getLayoutSnapshot } from '@/lib/cms-snapshot'
 import { effectsOf, musicFilesOf, soundFilesOf } from '@/lib/effects'
 import { getSiteSettings, getTheme, mediaOf } from '@/lib/cms'
 import { organizationLd, websiteLd } from '@/lib/jsonld'
+import { verificationTags } from '@/lib/site-integrations'
 import { SITE_URL } from '@/lib/site'
 import { themeToCss } from '@/lib/theme'
 import { bodyFont, displayFont } from './fonts'
@@ -29,11 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
   const name = settings.brandName
   const share = mediaOf(settings.defaultShareImage)
-  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim()
   const icon = settings.useUploadedLogo ? mediaOf(settings.logoMark) : null
   return {
     metadataBase: new URL(SITE_URL),
-    ...(google ? { verification: { google } } : {}),
+    verification: verificationTags(settings.integrations),
     title: { default: settings.tagline ? `${name} | ${settings.tagline}` : name, template: `%s | ${name}` },
     description: settings.description ?? undefined,
     applicationName: name,
