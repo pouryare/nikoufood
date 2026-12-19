@@ -1,5 +1,7 @@
 'use client'
 
+import { Icon } from '@/components/ui/Icon'
+
 import { useEffect, useRef } from 'react'
 import { emitSound } from '@/lib/sound'
 import { PEEL_STILL, peelPadding, hasWebGL, placeStill } from './packLayout'
@@ -114,9 +116,7 @@ export function PeelLid({ hint = 'بکشید', onDone, resetKey, className }: Pr
       <canvas ref={canvas} aria-hidden />
       <div ref={hintEl} className="pack-hint" lang="fa" aria-hidden>
         <span>{hint}</span>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 13 12.5 3.5M6 3.5h6.5V10" />
-        </svg>
+        <Icon name="arrowUpRight" size={16} strokeWidth={1.8} />
       </div>
       {/* A real button, so the lid can also be opened from the keyboard. */}
       <button

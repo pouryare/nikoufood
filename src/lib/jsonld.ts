@@ -59,7 +59,6 @@ export function productLd(input: { name: string; description?: string | null; pa
     image: input.image ? absoluteUrl(input.image) : undefined,
     category: input.category,
     brand: input.brand ? { '@type': 'Brand', name: input.brand } : undefined,
-    manufacturer: { '@id': `${SITE_URL}/#organization` },
   })
 }
 

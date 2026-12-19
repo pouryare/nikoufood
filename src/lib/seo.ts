@@ -38,9 +38,9 @@ export function pageMetadata({ title, description, path, meta, image, type = 'we
     // Left out (not set to undefined) when empty, so the site-wide title and description still apply.
     ...(finalTitle ? { title: finalTitle } : {}),
     ...(finalDescription ? { description: finalDescription } : {}),
-    alternates: { canonical: path },
+    alternates: { canonical: absoluteUrl(path) },
     openGraph: { type, title: socialTitle, description: socialDescription, url: absoluteUrl(path), siteName: 'نیکو اعتماد', locale: 'fa_IR', images },
     twitter: { card: 'summary_large_image', title: socialTitle, description: socialDescription, images },
-    ...(noIndex ? { robots: { index: false, follow: false } } : {}),
+    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
   }
 }

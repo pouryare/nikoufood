@@ -11,6 +11,8 @@ import { ButtonLink } from '@/components/ui/Button'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { categoryPath } from '@/lib/catalog-routes'
+import { toFa } from '@/lib/format'
 import { calcHeading, calcProduct } from '@/lib/calculator'
 import { getListingPages, getPartnershipPage, getProduct, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
 import { breadcrumbLd, productLd } from '@/lib/jsonld'
@@ -29,6 +31,18 @@ export async function ProductDetail({ slug }: { slug: string }) {
   const variants = (product.variants ?? []).filter((v) => v.label)
   const features = (product.features ?? []).filter((f) => f.text)
   const specs = (product.specs ?? []).filter((s) => s.label && s.value)
+  if (product.calculator?.packsPerCarton && !specs.some((spec) => spec.label.includes('کارتن'))) {
+    specs.push({ label: 'تعداد بسته در کارتن', value: toFa(product.calculator.packsPerCarton) })
+  }
+  if (product.calculator?.packageKg && !variants.some((variant) => variant.weight)) {
+    specs.push({ label: 'وزن بستهٔ فله‌ای', value: `${toFa(product.calculator.packageKg)} کیلوگرم` })
+  }
+  const groupPath = categoryPath(category?.slug)
+  const trail = [
+    { name: listing.products?.header?.eyebrow || listing.products?.header?.title || 'محصولات', path: '/products' },
+    ...(groupPath && category?.name ? [{ name: category.name, path: groupPath }] : []),
+    { name: product.name, path: `/products/${product.slug}` },
+  ]
   const applications = (product.applications ?? []).filter((a) => a.title)
   const markets = (product.markets ?? []).map((m) => related(m)).filter((m) => m !== null)
   const others = (await getProducts({ category: category?.slug })).filter((p) => p.id !== product.id).slice(0, 3)
@@ -49,15 +63,11 @@ export async function ProductDetail({ slug }: { slug: string }) {
             name: product.name,
             description: product.shortDescription,
             path: `/products/${product.slug}`,
-            image: media?.url,
+            image: standIn ? undefined : media?.url,
             brand: brand?.name,
             category: category?.name,
           }),
-          breadcrumbLd([
-            { name: ui.common.home, path: '/' },
-            { name: listing.products?.header?.eyebrow || listing.products?.header?.title || '', path: '/products' },
-            { name: product.name, path: `/products/${product.slug}` },
-          ]),
+          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
         ]}
       />
       <PageHeader
@@ -66,24 +76,26 @@ export async function ProductDetail({ slug }: { slug: string }) {
         lead={product.editorialTitle}
         intro={product.shortDescription}
         homeLabel={ui.common.home}
-        trail={[
-          { name: listing.products?.header?.eyebrow || listing.products?.header?.title || '', path: '/products' },
-          { name: product.name, path: `/products/${product.slug}` },
-        ]}
+        trail={trail}
       />
 
       <section className="pb-20">
         <div className="wrap pd-grid">
           <div className="pd-sticky">
             <div data-reveal>
-              <ProductGallery images={[media, ...gallery].filter((m): m is NonNullable<typeof m> => m !== null)} name={product.name} fills={fills} standInNote={standIn ? ui.products.imageSoon : null} />
+              <ProductGallery images={[media, ...gallery].filter((m): m is NonNullable<typeof m> => m !== null)} name={product.name} fills={fills} standInNote={standIn && media ? 'تصویر نمونهٔ کره' : null} />
             </div>
           </div>
 
           <div className="grid gap-12">
-            <div data-reveal>
+            <section className="panel p-6" data-reveal>
+              <h2 className="text-h3">قیمت و شرایط سفارش عمده</h2>
+              <p className="my-4 text-muted">
+                مقدار موردنیاز و شهر تحویل را در فرم این محصول بنویسید. واحد فروش قیمت و شرایط ارسال را با شما بررسی می‌کند.
+                برای مشخصات درج‌نشده، وزن بسته، تعداد در کارتن، حداقل سفارش، شرایط نگهداری و تاریخ مصرف محموله را بپرسید.
+              </p>
               <ButtonLink href={quote.href}>{quote.label}</ButtonLink>
-            </div>
+            </section>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3" data-reveal>
               {[
                 { label: ui.products.brand, value: brand?.name, href: brand ? `/products?brand=${brand.slug}` : undefined },

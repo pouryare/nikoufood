@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { LogoMark } from '@/components/brand/LogoMark'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { Icon } from '@/components/ui/Icon'
@@ -35,6 +36,7 @@ export function Footer({ settings, columns, channels, ui }: Props) {
               {settings.legalName ? <span className="mt-2 text-micro text-muted">{settings.legalName}</span> : null}
             </div>
           </div>
+          <Link href="/wholesale-butter" className="footer-link mt-4 inline-block text-small text-muted">راهنمای خرید عمدهٔ کره</Link>
           {settings.footerText ? <p className="mt-6 max-w-sm text-small text-muted">{settings.footerText}</p> : null}
           {messengers.length > 0 ? (
             <ul className="mt-7 flex flex-wrap gap-2" aria-label={ui.contact.messengers}>

@@ -13,8 +13,6 @@ const ButterHeroScene = dynamic(() => import('@/components/three/ButterHeroScene
 type Cta = { label?: string | null; href?: string | null } | null | undefined
 
 export type HeroProps = {
-  brandName: string
-  eyebrow?: string | null
   /** Three big words; the butter sits between them. */
   words: [string, string, string]
   subtitle?: string | null
@@ -39,7 +37,7 @@ export type HeroProps = {
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` })
 
-export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondaryCta, image, butterVariant, takeover, puddleShow, enable3D, scrollHint, accentFrom, accentTo, butterStop }: HeroProps) {
+export function Hero({ words, subtitle, primaryCta, secondaryCta, image, butterVariant, takeover, puddleShow, enable3D, scrollHint, accentFrom, accentTo, butterStop }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const pointer = useRef({ x: 0, y: 0 })
   const progress = useRef(0)
@@ -126,15 +124,12 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
       </div>
 
       <div className="wrap relative flex flex-1 flex-col">
-        {eyebrow ? (
-          <p className="eyebrow animate-fade-up mt-6 self-center text-center sm:mt-8" style={delay(250)}>
-            {eyebrow}
-          </p>
-        ) : null}
+        <div className="animate-fade-up mt-6 self-center text-center sm:mt-8" style={delay(250)}>
+          <h1 className="eyebrow">خرید عمده کره تک‌نفره رستورانی و کره فله</h1>
+        </div>
 
         <div className="relative flex flex-1 items-center py-4 lg:pb-24">
-          <h1 className={cn('hero-words w-full font-display font-black select-none', hasPhrase && 'hero-words-phrase')}>
-            <span className="sr-only">{brandName}: </span>
+          <div className={cn('hero-words w-full font-display font-black select-none', hasPhrase && 'hero-words-phrase')}>
             <span className="hero-word hero-word-top animate-fade-up relative z-0 block text-ink" style={delay(40)}>
               <span className="hero-shift block" style={{ '--sx': 26, '--sy': 10, '--px': 9, '--py': -6 } as CSSProperties}>
                 <span data-stretch="">{top}</span>
@@ -154,7 +149,7 @@ export function Hero({ brandName, eyebrow, words, subtitle, primaryCta, secondar
                 </span>
               </span>
             </span>
-          </h1>
+          </div>
 
           {/* The butter: a still image first (instant), then the live 3D butter fades in over it.
               The still matches the chosen variant (curl poster or pat poster), so the melt morph

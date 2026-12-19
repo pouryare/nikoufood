@@ -29,10 +29,16 @@ import { themeColors } from '@/lib/theme'
 import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata() {
-  const [home, settings] = await Promise.all([getHomePage(), getSiteSettings()])
-  // The home page keeps the site-wide title ("brand | tagline") unless the editor writes a specific one.
-  const meta = pageMetadata({ path: '/', meta: home.meta, description: settings.description })
-  return home.meta?.title ? { ...meta, title: { absolute: home.meta.title } } : meta
+  const home = await getHomePage()
+  const title = 'خرید عمده کره تک‌نفره رستورانی و کره فله | نیکو اعتماد'
+  const description = 'خرید عمده کره گیاهی تک‌نفره و کره فله گیاهی و حیوانی برای رستوران‌ها، کترینگ‌ها و هتل‌ها. استعلام قیمت و شرایط پخش محصولات آلانیک، پاک‌خواه و خرسند.'
+  // The CMS already stores the former defaults. Keep intentional editorial overrides.
+  const storedTitle = home.meta?.title?.trim()
+  const storedDescription = home.meta?.description?.trim()
+  const seoTitle = storedTitle && storedTitle !== 'نیکو اعتماد | کرهٔ تک‌نفرهٔ رستورانی و کرهٔ فله‌ای' ? storedTitle : title
+  const seoDescription = storedDescription && storedDescription !== 'تأمین و پخش عمدهٔ کرهٔ تک‌نفره برای سرو کنار چلوکباب و کرهٔ فله‌ای برای رستوران‌ها، کبابی‌ها و مراکز تهیهٔ غذا.' ? storedDescription : description
+  const meta = pageMetadata({ path: '/', title: seoTitle, description: seoDescription })
+  return { ...meta, title: { absolute: seoTitle } }
 }
 
 export default async function HomePage() {
@@ -268,8 +274,6 @@ export default async function HomePage() {
       <div id="company-identity">
         {mark(ui.touches.mapStart, 'home')}
         <Hero
-          brandName={settings.brandName}
-          eyebrow={hero.eyebrow}
           words={[hero.wordTop || '', hero.wordMiddle || '', hero.wordBottom || '']}
           subtitle={hero.subtitle}
           primaryCta={hero.primaryCta}
