@@ -3,17 +3,20 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 const TIP = 0.64
-const CURVE_HALF_HEIGHT = 115
-const CURVE_WIDTH = 24
+const MAX_CURVE_WIDTH = 24
+const MIN_CURVE_WIDTH = 12
+const EDGE_CLEARANCE = 6
 
 type Anchor = { el: HTMLElement; y: number }
 
-function makePath(end: number, centers: number[]) {
+type Curve = { y: number; offset: number }
+
+function makePath(end: number, curves: Curve[], halfHeight: number) {
   let path = 'M0 0'
-  for (const y of centers) {
-    const h = CURVE_HALF_HEIGHT
-    path += ` V${y - h} C0 ${y - h / 2} -${CURVE_WIDTH} ${y - h / 2} -${CURVE_WIDTH} ${y}`
-    path += ` C-${CURVE_WIDTH} ${y + h / 2} 0 ${y + h / 2} 0 ${y + h}`
+  for (const { y, offset } of curves) {
+    const h = halfHeight
+    path += ` V${y - h} C0 ${y - h / 2} ${offset} ${y - h / 2} ${offset} ${y}`
+    path += ` C${offset} ${y + h / 2} 0 ${y + h / 2} 0 ${y + h}`
   }
   return `${path} V${end}`
 }
@@ -63,23 +66,23 @@ export function GoldenThread({ children }: { children: ReactNode }) {
         })
       const width = zone.clientWidth
       const right = Math.max(width * 0.8, ...labels.filter(({ finish }) => !finish).map(({ x }) => x))
-      gutter = Math.min(width - 12, right + Math.min(38, (width - right) / 2))
+      gutter = Math.min(width - EDGE_CLEARANCE - MIN_CURVE_WIDTH, right + Math.min(38, (width - right) / 2))
       const finish = labels.find((label) => label.finish)
       end = Math.max(0, Math.min(zone.clientHeight - 12, finish ? finish.y + 20 : zone.clientHeight - 20))
       anchors = labels.filter(({ y }) => y >= 0 && y <= end)
-      const centers: number[] = []
-      if (!motion.matches) {
-        for (const { x, y, finish: isFinish } of labels.sort((a, b) => a.y - b.y)) {
-          const clearOfText = gutter - x >= CURVE_WIDTH + 6
-          if (!isFinish && clearOfText && x >= right - 40 &&
-              y >= (centers.at(-1) ?? -CURVE_HALF_HEIGHT) + 2 * CURVE_HALF_HEIGHT &&
-              y + CURVE_HALF_HEIGHT <= end) {
-            centers.push(y)
-          }
-        }
+      const curves: Curve[] = []
+      const halfHeight = Math.max(65, Math.min(115, window.innerHeight * 0.14))
+      for (const { x, y, finish: isFinish } of labels.sort((a, b) => a.y - b.y)) {
+        if (isFinish || y < halfHeight || y + halfHeight > end ||
+            y - (curves.at(-1)?.y ?? -Infinity) < 2 * halfHeight) continue
+
+        // Use the space beside the heading. On narrow screens the bend can point into the outer gutter.
+        const inward = Math.min(MAX_CURVE_WIDTH, gutter - x - EDGE_CLEARANCE)
+        const outward = Math.min(MAX_CURVE_WIDTH, width - gutter - EDGE_CLEARANCE)
+        curves.push({ y, offset: inward >= MIN_CURVE_WIDTH ? -inward : outward })
       }
 
-      const d = makePath(end, centers)
+      const d = makePath(end, curves, halfHeight)
       for (const path of [base, glow, line]) path.setAttribute('d', d)
       length = base.getTotalLength()
     }
@@ -142,7 +145,7 @@ export function GoldenThread({ children }: { children: ReactNode }) {
     <div ref={zoneRef} className="thread-zone">
       <svg ref={svgRef} aria-hidden className="thread-svg">
         <defs>
-          <clipPath id={`${id}-fill`}><rect ref={clipRef} x="-32" y="-3" width="40" /></clipPath>
+          <clipPath id={`${id}-fill`}><rect ref={clipRef} x="-32" y="-3" width="64" /></clipPath>
           <radialGradient id={`${id}-halo`}>
             <stop offset="0" stopColor="var(--nk-cream)" stopOpacity="0.8" />
             <stop offset="0.35" stopColor="var(--nk-gold)" stopOpacity="0.38" />
