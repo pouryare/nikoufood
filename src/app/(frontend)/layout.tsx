@@ -29,9 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
   const name = settings.brandName
   const share = mediaOf(settings.defaultShareImage)
+  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim()
   const icon = settings.useUploadedLogo ? mediaOf(settings.logoMark) : null
   return {
     metadataBase: new URL(SITE_URL),
+    ...(google ? { verification: { google } } : {}),
     title: { default: settings.tagline ? `${name} | ${settings.tagline}` : name, template: `%s | ${name}` },
     description: settings.description ?? undefined,
     applicationName: name,

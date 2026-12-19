@@ -17,3 +17,25 @@ node scripts/content/apply-approved-copy.mjs https://<cms-host> publication-back
 Keep the backups private. They contain the values needed to restore the modified groups through the same REST endpoints. A global uses POST and a collection record uses PATCH. The script preserves untouched fields within each modified group, including film assets and chapter timing. Pause concurrent copy edits when applying. If an API write fails, the script reports the failed endpoint and keeps the backup. Earlier writes may already have been saved.
 
 The seven landing cards use their approved share text independently of search-engine metadata. Article availability continues to follow the existing CMS visibility setting.
+
+## Search Console copy
+
+The search-ready copy uses a separate manifest. It contains titles and descriptions for the home, about, network, contact and brand pages, plus full Persian descriptions and confirmed specifications for all six products. It preserves the existing short product descriptions, images and variants.
+
+After deploying the SEO changes, preflight the copy against the production CMS and review the backup before publishing:
+
+```sh
+node scripts/content/apply-approved-copy.mjs https://nikoufood.ir seo-preflight.json --manifest=scripts/content/search-ready-persian-copy.json
+node scripts/content/apply-approved-copy.mjs https://nikoufood.ir seo-publication-backup.json --manifest=scripts/content/search-ready-persian-copy.json --apply
+```
+
+Before applying, confirm that nobody has added new product specifications since the review. The manifest replaces the `specs` lists. Only Alanik's single-serve product had a confirmed weight. Obtain the other weights, carton counts, storage and shelf-life details, minimum orders and delivery terms from the product labels or the sales team. Add those facts and upload real product images for bulk Alanik and bulk Khorsand in Payload.
+
+### Connect nikoufood.ir
+
+1. Add the **Domain** property `nikoufood.ir` in Google Search Console. Publish Google's DNS TXT record with the domain's DNS provider, then verify ownership. If using an HTTPS **URL-prefix** property with the HTML-tag method, set `GOOGLE_SITE_VERIFICATION` to the tag's content value in the running app environment and restart. The DNS method needs no app token.
+2. After verifying ownership, submit `https://nikoufood.ir/sitemap.xml`. Confirm that the live `https://nikoufood.ir/robots.txt` points to this sitemap.
+3. Use URL Inspection on the homepage, `/products/single-serve`, `/products/bulk`, `/wholesale-butter` and the Alanik 10 g product page. Check that Google can fetch the page, sees the submitted canonical URL and finds no noindex tag. Request indexing for these priority pages.
+4. Monitor sitemap fetches and the Page indexing report. Combined filters are intentionally excluded. Articles enter the sitemap when the existing CMS visibility rules allow them.
+
+[Google property verification](https://support.google.com/webmasters/answer/9008080) · [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)

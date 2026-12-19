@@ -3,7 +3,7 @@ import { getListingPages } from '@/lib/cms'
 import { pageMetadata } from '@/lib/seo'
 
 export function generateMetadata() {
-  return pageMetadata({ title: 'برندهای نیکو', path: '/brands' })
+  return pageMetadata({ title: 'برندهای کره نیکو | آلانیک، پاک‌خواه و خرسند', description: 'محصولات آلانیک، پاک‌خواه و خرسند را به تفکیک برند ببینید و کرهٔ تک‌نفره و فلهٔ نیکو را مقایسه کنید.', path: '/brands' })
 }
 
 export default async function BrandsPage() {
