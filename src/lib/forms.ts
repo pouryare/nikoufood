@@ -13,7 +13,7 @@ const name = z
 const mobile = z
   .string()
   .transform((v) => toEnDigits(v).replace(/[\s-]/g, ''))
-  .pipe(z.string().regex(MOBILE_RE, 'شماره موبایل را به شکل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید.'))
+  .pipe(z.string().regex(MOBILE_RE, 'شمارهٔ همراه را به شکل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید.'))
 
 const optionalText = (max: number) =>
   z

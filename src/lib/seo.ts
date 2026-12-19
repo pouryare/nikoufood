@@ -28,10 +28,9 @@ export function pageMetadata({ title, description, path, meta, image, type = 'we
   const finalTitle = trim(meta?.title || title, 70) || undefined
   const finalDescription = trim(meta?.description || description, 170) || undefined
   const card = socialCardFor(path)
-  const isLanding = path.split('/').filter(Boolean).length < 2
-  const socialTitle = trim(meta?.title || (isLanding ? card.title : title) || card.title, 70)
-  const socialDescription = trim(meta?.description || (isLanding ? card.description : description) || card.description, 170)
-  const shareImage = mediaOf(meta?.image) ?? mediaOf(image)
+  const socialTitle = trim(card.isLanding ? card.title : meta?.title || title || card.title, 70)
+  const socialDescription = trim(card.isLanding ? card.description : meta?.description || description || card.description, 170)
+  const shareImage = card.isLanding ? null : mediaOf(meta?.image) ?? mediaOf(image)
   const images = shareImage ? [{ url: absoluteUrl(shareImage.url), width: shareImage.width, height: shareImage.height, alt: shareImage.alt || socialTitle }]
     : [{ url: absoluteUrl(card.image), width: 1200, height: 630, alt: card.title }]
 

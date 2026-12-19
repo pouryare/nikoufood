@@ -182,6 +182,7 @@ export interface Product {
   category: number | ProductCategory;
   fatType?: (number | null) | FatType;
   featured?: boolean | null;
+  editorialTitle?: string | null;
   shortDescription?: string | null;
   description?: {
     root: {
@@ -283,6 +284,11 @@ export interface Brand {
    */
   order?: number | null;
   tagline?: string | null;
+  editorialTitle?: string | null;
+  productsTitle?: string | null;
+  singleServeCaption?: string | null;
+  bulkCaption?: string | null;
+  purchaseTitle?: string | null;
   description?: string | null;
   story?: {
     root: {
@@ -827,6 +833,7 @@ export interface ProductsSelect<T extends boolean = true> {
   category?: T;
   fatType?: T;
   featured?: T;
+  editorialTitle?: T;
   shortDescription?: T;
   description?: T;
   images?:
@@ -893,6 +900,11 @@ export interface BrandsSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   tagline?: T;
+  editorialTitle?: T;
+  productsTitle?: T;
+  singleServeCaption?: T;
+  bulkCaption?: T;
+  purchaseTitle?: T;
   description?: T;
   story?: T;
   logo?: T;
@@ -2262,6 +2274,9 @@ export interface NetworkPage {
   tehran?: {
     title?: string | null;
     text?: string | null;
+    officeText?: string | null;
+    eastText?: string | null;
+    westText?: string | null;
     partnerName?: string | null;
     partnerLogo?: (number | null) | Media;
     partnerUrl?: string | null;
@@ -3570,6 +3585,9 @@ export interface NetworkPageSelect<T extends boolean = true> {
     | {
         title?: T;
         text?: T;
+        officeText?: T;
+        eastText?: T;
+        westText?: T;
         partnerName?: T;
         partnerLogo?: T;
         partnerUrl?: T;

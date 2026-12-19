@@ -1,3 +1,4 @@
+import * as editorialCopyFields from './20261219_000000_editorial_copy_fields';
 import * as migration_20261111_115438_initial from './20261111_115438_initial';
 import * as migration_20261112_000501_wow_effects from './20261112_000501_wow_effects';
 import * as migration_20261112_005019_sound_on_at_start from './20261112_005019_sound_on_at_start';
@@ -97,4 +98,5 @@ export const migrations = [
     up: migration_20261211_032500_film_caption_vignette.up,
     down: migration_20261211_032500_film_caption_vignette.down,
   },
+  { name: '20261219_000000_editorial_copy_fields', up: editorialCopyFields.up, down: editorialCopyFields.down },
 ];

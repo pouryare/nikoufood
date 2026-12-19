@@ -22,7 +22,7 @@ export async function BrandDetail({ slug }: { slug: string }) {
   const hasStory = brand.story && (brand.story as { root?: { children?: unknown[] } }).root?.children?.length
 
   const trail = [
-    { name: listing.brands?.header?.eyebrow || listing.brands?.header?.title || '', path: '/products' },
+    { name: listing.brands?.header?.eyebrow || listing.brands?.header?.title || '', path: '/brands' },
     { name: brand.name, path: `/brands/${brand.slug}` },
   ]
 
@@ -35,8 +35,8 @@ export async function BrandDetail({ slug }: { slug: string }) {
         ]}
       />
       <PageHeader
-        eyebrow={brand.tagline || listing.brands?.header?.eyebrow}
-        title={brand.name}
+        eyebrow={brand.editorialTitle ? (brand.slug === 'khorsand' ? brand.name : `کرهٔ ${brand.name}`) : brand.tagline || listing.brands?.header?.eyebrow}
+        title={brand.editorialTitle || brand.name}
         intro={brand.description}
         homeLabel={ui.common.home}
         trail={trail}
@@ -68,7 +68,7 @@ export async function BrandDetail({ slug }: { slug: string }) {
           <div className="wrap">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="text-h2" data-reveal>
-                {ui.products.brandProducts}
+                {brand.productsTitle || ui.products.brandProducts}
               </h2>
               <ButtonLink href={`/products?brand=${brand.slug}`} variant="outline" icon="arrowLeft">
                 {ui.common.viewAll}
@@ -86,6 +86,7 @@ export async function BrandDetail({ slug }: { slug: string }) {
                       image: productPicture(p, settings).media,
                     }}
                   />
+                  {related(p.category)?.slug === 'single-serve' ? (brand.singleServeCaption ? <p className="mt-3 text-muted">{brand.singleServeCaption}</p> : null) : related(p.category)?.slug === 'bulk' && brand.bulkCaption ? <p className="mt-3 text-muted">{brand.bulkCaption}</p> : null}
                 </li>
               ))}
             </ul>
@@ -93,7 +94,7 @@ export async function BrandDetail({ slug }: { slug: string }) {
         </section>
       ) : null}
 
-      <CtaBand title={cta?.title} text={cta?.text} actions={[cta?.primary, cta?.secondary]} />
+      <CtaBand title={brand.purchaseTitle || cta?.title} text={cta?.text} actions={[cta?.primary, cta?.secondary]} />
     </>
   )
 }

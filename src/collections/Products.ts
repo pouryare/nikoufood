@@ -23,6 +23,7 @@ export const Products: CollectionConfig = {
     { name: 'category', label: 'دسته‌بندی', type: 'relationship', relationTo: 'product-categories', required: true, admin: { position: 'sidebar' } },
     { name: 'fatType', label: 'نوع (گیاهی / حیوانی / مخلوط)', type: 'relationship', relationTo: 'fat-types', admin: { position: 'sidebar' } },
     checkbox('featured', 'نمایش در صفحه اصلی', false, { admin: { position: 'sidebar' } }),
+    text('editorialTitle', 'تیتر معرفی محصول'),
     textarea('shortDescription', 'توضیح کوتاه'),
     richText('description', 'توضیح کامل'),
     itemsField(

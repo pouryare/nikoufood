@@ -1,85 +1,122 @@
 'use client'
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { prefersReducedMotion } from '@/lib/webgl'
 
-/** Viewport height at which the thread reaches a section label. */
 const TIP = 0.64
+const CURVE_HALF_HEIGHT = 115
+const CURVE_WIDTH = 24
+
+type Anchor = { el: HTMLElement; y: number }
+
+function makePath(end: number, centers: number[]) {
+  let path = 'M0 0'
+  for (const y of centers) {
+    const h = CURVE_HALF_HEIGHT
+    path += ` V${y - h} C0 ${y - h / 2} -${CURVE_WIDTH} ${y - h / 2} -${CURVE_WIDTH} ${y}`
+    path += ` C-${CURVE_WIDTH} ${y + h / 2} 0 ${y + h / 2} 0 ${y + h}`
+  }
+  return `${path} V${end}`
+}
 
 export function GoldenThread({ children }: { children: ReactNode }) {
   const zoneRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
   const railRef = useRef<SVGGElement>(null)
-  const baseRef = useRef<SVGLineElement>(null)
-  const glowRef = useRef<SVGLineElement>(null)
-  const lineRef = useRef<SVGLineElement>(null)
+  const baseRef = useRef<SVGPathElement>(null)
+  const glowRef = useRef<SVGPathElement>(null)
+  const lineRef = useRef<SVGPathElement>(null)
+  const clipRef = useRef<SVGRectElement>(null)
   const headRef = useRef<SVGGElement>(null)
-  const ticksRef = useRef<SVGPathElement>(null)
-  const glowId = useId()
+  const id = useId()
 
   useEffect(() => {
     const zone = zoneRef.current
+    const svg = svgRef.current
     const rail = railRef.current
     const base = baseRef.current
     const glow = glowRef.current
     const line = lineRef.current
+    const clip = clipRef.current
     const head = headRef.current
-    const ticks = ticksRef.current
-    if (!zone || !rail || !base || !glow || !line || !head || !ticks) return
-    const still = prefersReducedMotion()
-    let anchors: { el: HTMLElement; y: number }[] = []
-    let end = 0
+    if (!zone || !svg || !rail || !base || !glow || !line || !clip || !head) return
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let anchors: Anchor[] = []
     let frame = 0
-    let layoutDirty = true
+    let dirty = true
     let active = true
+    let gutter = 0
+    let end = 0
+    let length = 0
 
     const measure = () => {
+      for (const { el } of anchors) el.removeAttribute('data-thread-on')
       const bounds = zone.getBoundingClientRect()
       const labels = Array.from(zone.querySelectorAll<HTMLElement>('[data-thread]'))
         .filter((el) => el.offsetParent !== null)
         .map((el) => {
           const rect = el.getBoundingClientRect()
-          // Reveal animations translate headings vertically. Remove that offset from the measured position.
-          const translateY = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42
+          const transform = new DOMMatrixReadOnly(getComputedStyle(el).transform)
           const finish = el.dataset.thread === 'end'
-          return {
-            el, finish,
-            x: rect.right - bounds.left,
-            y: (finish ? rect.bottom : rect.top + rect.height / 2) - bounds.top - translateY,
-          }
+          const y = (finish ? rect.bottom : rect.top + rect.height / 2) - bounds.top - transform.m42
+          return { el, y, finish, x: rect.right - bounds.left }
         })
       const width = zone.clientWidth
       const right = Math.max(width * 0.8, ...labels.filter(({ finish }) => !finish).map(({ x }) => x))
-      const gutter = Math.min(width - 10, right + Math.min(38, (width - right) / 2))
+      gutter = Math.min(width - 12, right + Math.min(38, (width - right) / 2))
       const finish = labels.find((label) => label.finish)
       end = Math.max(0, Math.min(zone.clientHeight - 12, finish ? finish.y + 20 : zone.clientHeight - 20))
-      for (const { el } of anchors) el.removeAttribute('data-thread-on')
       anchors = labels.filter(({ y }) => y >= 0 && y <= end)
-      rail.setAttribute('transform', `translate(${gutter} 0)`)
-      base.setAttribute('y2', String(end))
-      ticks.setAttribute('d', labels.filter(({ x, y, finish }) => !finish && x >= right - 40 && y >= 0 && y <= end)
-        .map(({ y }) => `M-8 ${y}H0`).join(' '))
+      const centers: number[] = []
+      if (!motion.matches) {
+        for (const { x, y, finish: isFinish } of labels.sort((a, b) => a.y - b.y)) {
+          const clearOfText = gutter - x >= CURVE_WIDTH + 6
+          if (!isFinish && clearOfText && x >= right - 40 &&
+              y >= (centers.at(-1) ?? -CURVE_HALF_HEIGHT) + 2 * CURVE_HALF_HEIGHT &&
+              y + CURVE_HALF_HEIGHT <= end) {
+            centers.push(y)
+          }
+        }
+      }
+
+      const d = makePath(end, centers)
+      for (const path of [base, glow, line]) path.setAttribute('d', d)
+      length = base.getTotalLength()
     }
 
     const update = () => {
       frame = 0
-      if (layoutDirty) {
-        layoutDirty = false
+      if (dirty) {
+        dirty = false
         measure()
       }
-      const depth = still ? end : Math.max(0, Math.min(end, window.innerHeight * TIP - zone.getBoundingClientRect().top))
-      const position = depth.toFixed(2)
-      // The fill and marker share the same SVG and endpoint, including during native scroll.
-      glow.setAttribute('y2', position)
-      line.setAttribute('y2', position)
-      head.setAttribute('transform', `translate(0 ${position})`)
-      head.style.visibility = depth > 0 && !still ? 'visible' : 'hidden'
-      for (const { el, y } of anchors) el.toggleAttribute('data-thread-on', depth >= y)
+      const bounds = zone.getBoundingClientRect()
+      const depth = motion.matches ? end : window.innerHeight * TIP - bounds.top
+      const clamped = Math.max(0, Math.min(end, depth))
+      svg.style.visibility = bounds.top + end > 0 && bounds.top < window.innerHeight ? 'visible' : 'hidden'
+      rail.setAttribute('transform', `translate(${bounds.left + gutter} ${bounds.top})`)
+      clip.setAttribute('height', String(clamped + 3))
+      const showHead = !motion.matches && depth >= 0 && depth <= end && length > 0
+      head.style.visibility = showHead ? 'visible' : 'hidden'
+      if (showHead) {
+        // Y is monotonic along the path. Find its X at the viewport anchor, with no easing or scroll catch-up.
+        let from = 0
+        let to = length
+        while (to - from > 0.05) {
+          const middle = (from + to) / 2
+          if (base.getPointAtLength(middle).y < clamped) from = middle
+          else to = middle
+        }
+        const { x } = base.getPointAtLength((from + to) / 2)
+        head.setAttribute('transform', `translate(${bounds.left + gutter + x} ${window.innerHeight * TIP})`)
+      }
+      for (const { el, y } of anchors) el.toggleAttribute('data-thread-on', clamped >= y)
     }
     const schedule = () => {
       if (active && !frame) frame = requestAnimationFrame(update)
     }
     const rebuild = () => {
-      layoutDirty = true
+      dirty = true
       schedule()
     }
     update()
@@ -88,35 +125,40 @@ export function GoldenThread({ children }: { children: ReactNode }) {
     void document.fonts?.ready.then(rebuild)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', rebuild)
+    motion.addEventListener('change', rebuild)
+
     return () => {
       active = false
       observer.disconnect()
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', rebuild)
-      if (frame) cancelAnimationFrame(frame)
+      motion.removeEventListener('change', rebuild)
+      cancelAnimationFrame(frame)
       for (const { el } of anchors) el.removeAttribute('data-thread-on')
     }
   }, [])
 
   return (
     <div ref={zoneRef} className="thread-zone">
-      <svg aria-hidden className="thread-svg">
+      <svg ref={svgRef} aria-hidden className="thread-svg">
         <defs>
-          <radialGradient id={glowId}>
+          <clipPath id={`${id}-fill`}><rect ref={clipRef} x="-32" y="-3" width="40" /></clipPath>
+          <radialGradient id={`${id}-halo`}>
             <stop offset="0" stopColor="var(--nk-cream)" stopOpacity="0.8" />
             <stop offset="0.35" stopColor="var(--nk-gold)" stopOpacity="0.38" />
             <stop offset="1" stopColor="var(--nk-gold)" stopOpacity="0" />
           </radialGradient>
         </defs>
         <g ref={railRef}>
-          <line ref={baseRef} className="thread-base" />
-          <path ref={ticksRef} className="thread-base thread-ticks" />
-          <line ref={glowRef} className="thread-glow" />
-          <line ref={lineRef} className="thread-line" />
-          <g ref={headRef} className="thread-head" style={{ visibility: 'hidden' }}>
-            <circle r="12" fill={`url(#${glowId})`} />
-            <circle r="2.5" className="thread-head-core" />
+          <path ref={baseRef} className="thread-base" />
+          <g clipPath={`url(#${id}-fill)`}>
+            <path ref={glowRef} className="thread-glow" />
+            <path ref={lineRef} className="thread-line" />
           </g>
+        </g>
+        <g ref={headRef} className="thread-head" style={{ visibility: 'hidden' }}>
+          <circle r="12" fill={`url(#${id}-halo)`} />
+          <circle r="2.5" className="thread-head-core" />
         </g>
       </svg>
       {children}

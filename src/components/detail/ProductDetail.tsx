@@ -34,7 +34,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
   const others = (await getProducts({ category: category?.slug })).filter((p) => p.id !== product.id).slice(0, 3)
   const more = others.length ? others : (await getProducts()).filter((p) => p.id !== product.id).slice(0, 3)
   const cta = listing.productCta
-  const quote = { label: 'استعلام خرید عمده', href: `/contact?${new URLSearchParams({ product: product.slug })}#form` }
+  const quote = { label: cta?.primary?.label || 'استعلام قیمت عمده', href: `/contact?${new URLSearchParams({ product: product.slug })}#form` }
   const fills = media?.mimeType === 'image/jpeg'
   const calc = settings.needsCalculator !== false ? calcProduct(product) : null
   // The foil pack up close: only on single-serve products, and only while its switch is on.
@@ -63,6 +63,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
       <PageHeader
         eyebrow={[brand?.name, category?.name].filter(Boolean).join(' · ')}
         title={product.name}
+        lead={product.editorialTitle}
         intro={product.shortDescription}
         homeLabel={ui.common.home}
         trail={[
