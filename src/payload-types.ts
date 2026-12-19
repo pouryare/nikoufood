@@ -1375,6 +1375,41 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  integrations?: {
+    /**
+     * مقدار content در تگ google-site-verification برای روش URL-prefix. برای Domain Property، رکورد TXT را در پنل DNS وارد کنید.
+     */
+    googleVerification?: string | null;
+    /**
+     * مقدار content در تگ msvalidate.01. پس از ذخیره، Verify را در بینگ بزنید.
+     */
+    bingVerification?: string | null;
+    /**
+     * مقدار content در تگ yandex-verification.
+     */
+    yandexVerification?: string | null;
+    /**
+     * مقدار content در تگ p:domain_verify برای تأیید دامنه.
+     */
+    pinterestVerification?: string | null;
+    /**
+     * با خاموش‌کردن این گزینه، تگ‌های آمارگیری بارگیری نمی‌شوند. تگ‌های تأیید مالکیت فعال می‌مانند.
+     */
+    analyticsEnabled?: boolean | null;
+    requireConsent?: boolean | null;
+    /**
+     * شناسهٔ Measurement ID با پیشوند G-. اگر GTM فعال باشد، GA4 را در کانتینر GTM تنظیم کنید.
+     */
+    googleAnalytics?: string | null;
+    /**
+     * شناسهٔ کانتینر وب با پیشوند GTM-. تغییرات تگ‌ها باید در حساب GTM منتشر شوند.
+     */
+    googleTagManager?: string | null;
+    /**
+     * شناسهٔ پروژه در بخش Setup. اگر Clarity را در GTM نصب کرده‌اید، این فیلد را خالی بگذارید.
+     */
+    microsoftClarity?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2881,6 +2916,19 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         label?: T;
         href?: T;
         id?: T;
+      };
+  integrations?:
+    | T
+    | {
+        googleVerification?: T;
+        bingVerification?: T;
+        yandexVerification?: T;
+        pinterestVerification?: T;
+        analyticsEnabled?: T;
+        requireConsent?: T;
+        googleAnalytics?: T;
+        googleTagManager?: T;
+        microsoftClarity?: T;
       };
   updatedAt?: T;
   createdAt?: T;

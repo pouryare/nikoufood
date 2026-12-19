@@ -1,3 +1,6 @@
+import { AnalyticsControls } from '@/components/integrations/AnalyticsControls'
+import { analyticsTags } from '@/lib/site-integrations'
+import Link from 'next/link'
 import { LogoMark } from '@/components/brand/LogoMark'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { Icon } from '@/components/ui/Icon'
@@ -22,6 +25,7 @@ export function Footer({ settings, columns, channels, ui }: Props) {
   const direct = channels.filter((c) => c.key === 'phone' || c.key === 'email')
   const wordmark = mediaOf(settings.logoWordmark)
   const fx = effectsOf(settings)
+  const tags = analyticsTags(settings.integrations)
 
   return (
     <footer className="site-footer relative mt-auto bg-surface/50" data-name={fx.footerName ? '' : undefined}>
@@ -35,6 +39,7 @@ export function Footer({ settings, columns, channels, ui }: Props) {
               {settings.legalName ? <span className="mt-2 text-micro text-muted">{settings.legalName}</span> : null}
             </div>
           </div>
+          <Link href="/wholesale-butter" className="footer-link mt-4 inline-block text-small text-muted">راهنمای خرید عمدهٔ کره</Link>
           {settings.footerText ? <p className="mt-6 max-w-sm text-small text-muted">{settings.footerText}</p> : null}
           {messengers.length > 0 ? (
             <ul className="mt-7 flex flex-wrap gap-2" aria-label={ui.contact.messengers}>
@@ -126,6 +131,7 @@ export function Footer({ settings, columns, channels, ui }: Props) {
       <div className="border-t border-line/60">
         <div className="wrap flex flex-col items-center justify-between gap-4 py-6 text-micro text-muted sm:flex-row">
           <p>{settings.copyright}</p>
+          {tags ? <AnalyticsControls tags={tags} /> : null}
           {wordmark ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={wordmark.url} alt={wordmark.alt} className="h-4 w-auto opacity-80" loading="lazy" />

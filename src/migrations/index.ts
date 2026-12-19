@@ -1,3 +1,4 @@
+import * as siteIntegrations from './20261220_000000_site_integrations';
 import * as editorialCopyFields from './20261219_000000_editorial_copy_fields';
 import * as migration_20261111_115438_initial from './20261111_115438_initial';
 import * as migration_20261112_000501_wow_effects from './20261112_000501_wow_effects';
@@ -99,4 +100,5 @@ export const migrations = [
     down: migration_20261211_032500_film_caption_vignette.down,
   },
   { name: '20261219_000000_editorial_copy_fields', up: editorialCopyFields.up, down: editorialCopyFields.down },
+  { name: '20261220_000000_site_integrations', up: siteIntegrations.up, down: siteIntegrations.down },
 ];

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { catalogueHref } from '@/lib/catalog-routes'
 import { cn } from '@/lib/cn'
 
 type Key = 'category' | 'brand' | 'type'
@@ -14,8 +15,7 @@ export function ProductFilters({ groups, active, allLabel, label }: Props) {
       const value = g.key === key ? slug : active[g.key]
       if (value) next.set(g.key, value)
     }
-    const qs = next.toString()
-    return qs ? `/products?${qs}` : '/products'
+    return catalogueHref(next)
   }
   return (
     <div role="group" aria-label={label} className="filters">

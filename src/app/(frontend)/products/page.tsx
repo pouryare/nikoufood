@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { permanentRedirect } from 'next/navigation'
 import type { CSSProperties } from 'react'
 import { ProductCard } from '@/components/products/ProductCard'
 import { ProductFilters } from '@/components/products/ProductFilters'
@@ -6,24 +8,39 @@ import { ButtonLink } from '@/components/ui/Button'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getBrands, getCategories, getFatTypes, getListingPages, getProducts, getSiteSettings, getUi, productPicture, related } from '@/lib/cms'
+import { categoryPath } from '@/lib/catalog-routes'
 import { toFa } from '@/lib/format'
 import { breadcrumbLd, collectionLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/seo'
 import { productTags } from '@/lib/product-tags'
 
-type Search = Promise<{ category?: string; brand?: string; type?: string }>
+type Search = Promise<Record<string, string | string[] | undefined>>
 
-const clean = (value?: string) => (value && /^[a-z0-9-]{1,80}$/.test(value) ? value : undefined)
+const clean = (value?: string | string[]) => (typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value) ? value : undefined)
+
+function redirectSingleCategory(params: Awaited<Search>) {
+  const landing = categoryPath(clean(params.category))
+  if (!landing || params.brand || params.type) return
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (key === 'category') continue
+    for (const item of Array.isArray(value) ? value : value ? [value] : []) query.append(key, item)
+  }
+  permanentRedirect(query.size ? `${landing}?${query}` : landing)
+}
 
 export async function generateMetadata({ searchParams }: { searchParams: Search }) {
-  const [listing, params] = await Promise.all([getListingPages(), searchParams])
+  const params = await searchParams
+  redirectSingleCategory(params)
+  const listing = await getListingPages()
   const header = listing.products?.header
-  const filtered = Boolean(clean(params.category) || clean(params.brand) || clean(params.type))
+  const filtered = ['category', 'brand', 'type'].some((key) => key in params)
   return pageMetadata({ title: header?.title, description: header?.intro, path: '/products', noIndex: filtered })
 }
 
 export default async function ProductsPage({ searchParams }: { searchParams: Search }) {
   const params = await searchParams
+  redirectSingleCategory(params)
   const active = { category: clean(params.category), brand: clean(params.brand), type: clean(params.type) }
   const [listing, settings, ui, categories, brands, fatTypes, products, all] = await Promise.all([
     getListingPages(),
@@ -70,6 +87,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
       <section className="pb-24">
         <div className="wrap">
+          <nav aria-label="راهنمای خرید محصولات" className="mb-7 flex flex-wrap gap-3">
+            <Link className="chip" href="/products/single-serve">کرهٔ تک‌نفره</Link>
+            <Link className="chip" href="/products/bulk">کرهٔ فله</Link>
+            <Link className="chip" href="/products/plant-butter">کرهٔ گیاهی فله</Link>
+            <Link className="chip" href="/wholesale-butter">راهنمای خرید عمده</Link>
+          </nav>
           <ProductFilters groups={groups} active={active} allLabel={ui.common.all} label={ui.products.filtersLabel} />
 
           <p className="mt-8 text-small text-muted" aria-live="polite">

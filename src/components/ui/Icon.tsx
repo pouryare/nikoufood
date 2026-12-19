@@ -1,86 +1,131 @@
 import type { SVGProps } from 'react'
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronDown,
+  Menu,
+  X,
+  Phone,
+  Mail,
+  MapPin,
+  Clock,
+  Check,
+  MessageCircle,
+  Send,
+  Truck,
+  ShieldCheck,
+  Award,
+  Users,
+  Headset,
+  Layers,
+  Package,
+  Building2,
+  Plus,
+  Volume2,
+  VolumeX,
+  ExternalLink,
+  Map,
+  Leaf,
+  Droplet,
+  Utensils,
+  TriangleAlert,
+  HandPlatter,
+  BedDouble,
+  CookingPot,
+  Store,
+  ShoppingCart,
+  Boxes,
+  Factory,
+  Route,
+  LayoutGrid,
+  Sparkles,
+  Flame,
+  CalendarDays,
+  Target,
+  TrendingUp,
+  Handshake,
+  RotateCcw,
+  Sun,
+  Moon,
+  Play,
+  Pause,
+  Calculator,
+  House,
+} from 'lucide-react'
 
-/** A small hand-drawn icon set (24px grid, 1.6 stroke) so the site needs no icon library. */
-const PATHS = {
-  arrowLeft: 'M19 12H5m6-6-6 6 6 6',
-  arrowUpLeft: 'M17 17 7 7m0 8V7h8',
-  chevronLeft: 'm15 6-6 6 6 6',
-  chevronDown: 'm6 9 6 6 6-6',
-  menu: 'M4 7h16M4 12h16M10 17h10',
-  close: 'M6 6l12 12M18 6 6 18',
-  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z',
-  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
-  pin: 'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
-  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2',
-  check: 'm5 12.5 4.5 4.5L19 7.5',
-  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
-  send: 'M21 4 3 11l6 2.5M21 4l-4 16-8-6.5M21 4 9 13.5',
-  truck: 'M3 6h11v10H3zM14 9h4l3 3.5V16h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
-  shield: 'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2.2 2.2L15.5 10',
-  award: 'M12 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Zm-3-.8L7.5 21l4.5-2.5 4.5 2.5-1.5-7.8',
-  users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 9a6 6 0 0 1 12 0M16.5 4.3a3.5 3.5 0 0 1 0 6.4M18 14.5a6 6 0 0 1 3 5.5',
-  headset:
-    'M4 13v-1a8 8 0 0 1 16 0v1M4 13a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2v-2Zm16 0a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2v-2Zm-2 4v1a3 3 0 0 1-3 3h-2',
-  layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9.5 9 5 9-5M3 17l9 5 9-5',
-  box: 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8',
-  building: 'M4 21V5l8-2v18M12 9h8v12M8 8v.01M8 12v.01M8 16v.01M16 13v.01M16 17v.01M2 21h20',
-  instagram: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM17.2 6.8v.01',
-  plus: 'M12 5v14M5 12h14',
-  soundOn: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5ZM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
-  soundOff: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5ZM16 10l4 4m0-4-4 4',
-  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
-  map: 'M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11V20',
-  leaf: 'M5 19c0-9 5-14 15-14 0 10-5 15-14 15m-1-1 8-8',
-  drop: 'M12 3s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11Z',
-  utensils: 'M7 3v7a2 2 0 0 0 2 2v9M5 3v6m4-6v6M17 3c-2 1.5-3 4-3 7h3v11',
-  alert: 'M12 8v5m0 3.5v.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z',
-  cloche: 'M3 18h18M5 18a7 7 0 0 1 14 0M12 9.5V7.5M10.5 7.5h3M2 21h20',
-  bed: 'M3 19V6M3 15h18v4M3 11h7v4M10 11h8a3 3 0 0 1 3 3v1M7 7.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z',
-  pot: 'M4 10h16M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 10h2m16 0h2M9.5 7c0-1.5 1.5-1.5 1.5-3m2.5 3c0-1.5 1.5-1.5 1.5-3',
-  store: 'M4 9l1.5-5h13L20 9M4 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0M5 11v9h14v-9M10 20v-5h4v5',
-  cart: 'M3 4h2.5l2.2 10.5h10.6L20.5 7H6.2M10 19.5a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Zm8 0a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Z',
-  boxes: 'M3 13h8v8H3zm10 0h8v8h-8zM8 4h8v8H8z',
-  factory: 'M3 21V10l5 3v-3l5 3v-3l5 3V4h3v17H3Zm4-4h2m3 0h2',
-  route: 'M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-14a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16',
-  grid: 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',
-  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm6.5 12 .7 2 2 .8-2 .7-.7 2-.8-2-2-.7 2-.8.8-2Z',
-  flame: 'M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-2.5 4-2 5.5-1-.5-2.5-2-2.5-4C7.5 8.5 6 11.5 6 15a6 6 0 0 0 6 6Z',
-  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4m8-4v4',
-  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z',
-  trend: 'M3 17l6-6 4 4 8-8m-6 0h6v6',
-  handshake: 'M2 12l4-4.5 4 1.5 2.5-1.5L17 9l5 3.5M2 12l5.5 5.5 1.7-1 1.8 1.5 1.8-1 1.7 1.3 1.7-1 4.3-4.3M9.5 10.5l3 2.5',
-  restart: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',
-  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-13v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
-  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z',
-  play: 'M8 5.5v13l10.5-6.5L8 5.5Z',
-  pause: 'M8 5v14m8-14v14',
-  calculator: 'M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h3',
-  home: 'M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5',
+// Instagram brand glyph from Simple Icons.
+function Instagram(props: SVGProps<SVGSVGElement>) {
+  return <svg viewBox="0 0 24 24" {...props}><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" /></svg>
+}
+
+const ICONS = {
+  arrowLeft: ArrowLeft,
+  arrowUpLeft: ArrowUpLeft,
+  arrowUpRight: ArrowUpRight,
+  chevronLeft: ChevronLeft,
+  chevronDown: ChevronDown,
+  menu: Menu,
+  close: X,
+  phone: Phone,
+  mail: Mail,
+  pin: MapPin,
+  clock: Clock,
+  check: Check,
+  chat: MessageCircle,
+  send: Send,
+  truck: Truck,
+  shield: ShieldCheck,
+  award: Award,
+  users: Users,
+  headset: Headset,
+  layers: Layers,
+  box: Package,
+  building: Building2,
+  instagram: Instagram,
+  plus: Plus,
+  soundOn: Volume2,
+  soundOff: VolumeX,
+  external: ExternalLink,
+  map: Map,
+  leaf: Leaf,
+  drop: Droplet,
+  utensils: Utensils,
+  alert: TriangleAlert,
+  cloche: HandPlatter,
+  bed: BedDouble,
+  pot: CookingPot,
+  store: Store,
+  cart: ShoppingCart,
+  boxes: Boxes,
+  factory: Factory,
+  route: Route,
+  grid: LayoutGrid,
+  sparkle: Sparkles,
+  flame: Flame,
+  calendar: CalendarDays,
+  target: Target,
+  trend: TrendingUp,
+  handshake: Handshake,
+  restart: RotateCcw,
+  sun: Sun,
+  moon: Moon,
+  play: Play,
+  pause: Pause,
+  calculator: Calculator,
+  home: House,
 } as const
 
-export type IconName = keyof typeof PATHS
+export type IconName = keyof typeof ICONS
 
-/** Turns a value saved in the CMS into an icon name, or null when it is empty, «none» or unknown. */
-export const iconName = (value: unknown): IconName | null => (typeof value === 'string' && value in PATHS ? (value as IconName) : null)
+/** Preserve existing icon slugs stored in the CMS. */
+export const iconName = (value: unknown): IconName | null =>
+  typeof value === 'string' && Object.hasOwn(ICONS, value) ? (value as IconName) : null
 
 type Props = SVGProps<SVGSVGElement> & { name: IconName; size?: number }
 
 export function Icon({ name, size = 20, strokeWidth = 1.6, ...rest }: Props) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      {...rest}
-    >
-      <path d={PATHS[name]} />
-    </svg>
-  )
+  const Glyph = ICONS[name]
+  return <Glyph width={size} height={size} strokeWidth={strokeWidth} aria-hidden="true" focusable="false" {...rest} />
 }

@@ -1,4 +1,5 @@
 import type { Field, GlobalConfig } from 'payload'
+import { integrationSettings } from '../fields/integration-settings'
 import { anyone, isStaff } from '../access'
 import { checkbox, image, itemsField, linkGroup, number, text, textarea } from '../fields/helpers'
 import { PERSIAN_MONTHS } from '../lib/holidays'
@@ -255,6 +256,7 @@ export const SiteSettings: GlobalConfig = {
             ]),
           ],
         },
+        { label: 'جست‌وجو و آمارگیری', fields: [integrationSettings] },
       ],
     },
   ],

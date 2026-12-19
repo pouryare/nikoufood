@@ -1,12 +1,14 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const [base, backup, apply] = process.argv.slice(2)
+const [base, backup, ...options] = process.argv.slice(2)
+const apply = options.includes('--apply')
+const manifest = options.find((option) => option.startsWith('--manifest='))?.slice(11)
 const key = process.env.NIKOU_CMS_API_KEY
-if (!base || !backup || !key || (apply && apply !== '--apply')) {
-  throw new Error('Usage: NIKOU_CMS_API_KEY=… node scripts/content/apply-approved-copy.mjs <base URL> <backup.json> [--apply]')
+if (!base || !backup || !key || options.some((option) => option !== '--apply' && !option.startsWith('--manifest='))) {
+  throw new Error('Usage: NIKOU_CMS_API_KEY=… node scripts/content/apply-approved-copy.mjs <base URL> <backup.json> [--apply] [--manifest=<file>]')
 }
 
-const edits = JSON.parse(await readFile(new URL('./approved-persian-copy.json', import.meta.url), 'utf8'))
+const edits = JSON.parse(await readFile(manifest || new URL('./approved-persian-copy.json', import.meta.url), 'utf8'))
 
 async function request(route, init) {
   const response = await fetch(new URL(`/api/${route}`, base), {
@@ -56,7 +58,7 @@ for (const [resource, fields] of Object.entries(edits)) {
 
 await writeFile(backup, JSON.stringify(operations.map(({ route, method, previous }) => ({ route, method, data: previous })), null, 2) + '\n', { flag: 'wx', mode: 0o600 })
 console.log(`Prepared ${operations.length} CMS updates. Backup: ${backup}`)
-if (apply === '--apply') {
+if (apply) {
   for (const { route, method, changes } of operations) {
     await request(route, { method, body: JSON.stringify(changes) })
     console.log(`Updated ${route}`)

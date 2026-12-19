@@ -65,9 +65,7 @@ function Form({ type, fields, provinces = [], defaultProvince, businessTypes = [
     return (
       <div role="status" className="panel flex flex-col items-center gap-5 px-6 py-14 text-center">
         <span className="grid size-14 place-items-center rounded-full border border-gold/50 text-gold">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden>
-            <path className="form-success-check" d="M4 12.5 L9.5 18 L20 6.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon name="check" size={26} strokeWidth={2.4} className="form-success-check" />
         </span>
         <h2 className="text-h3">{copy.successTitle}</h2>
         <p className="max-w-md text-muted">{copy.successMessage}</p>
@@ -83,7 +81,7 @@ function Form({ type, fields, provinces = [], defaultProvince, businessTypes = [
   const labelOf = (name: string) => labels[name as keyof typeof labels] as string
 
   return (
-    <form action={send} noValidate className="panel grid gap-6 p-6 md:p-10">
+    <form action={send} data-clarity-mask="true" noValidate className="panel grid gap-6 p-6 md:p-10">
       {copy.title ? <h2 className="text-h3">{copy.title}</h2> : null}
       {copy.intro ? <p className="-mt-3 text-muted">{copy.intro}</p> : null}
 
