@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getProducts, getSiteSettings, getUi, productPicture, related } from '@/lib/cms'
 import type { CommercialLanding } from '@/lib/commercial-landings'
-import { breadcrumbLd, collectionLd, serviceLd } from '@/lib/jsonld'
+import { collectionLd, serviceLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 import { pageMetadata } from '@/lib/seo'
 
@@ -29,14 +29,13 @@ export async function CommercialLandingPage({ page }: { page: CommercialLanding 
     { name: page.heading, path: page.path },
   ]
   const entity = { name: page.heading, description: page.intro, path: page.path }
-  const schema = [breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail])]
-  if (page.service) schema.push(serviceLd({ ...entity, city: page.service.city }))
+  const schema = page.service ? [serviceLd({ ...entity, city: page.service.city })] : []
   if (products.length) {
     schema.push(collectionLd({ ...entity, itemPaths: products.map((product) => `/products/${product.slug}`) }))
   }
   return (
     <>
-      <JsonLd data={schema} />
+      {schema.length ? <JsonLd data={schema} /> : null}
       <PageHeader title={page.heading} intro={page.intro} homeLabel={ui.common.home} trail={trail} />
       <section className="wrap pb-24">
         <ButtonLink href={page.primary.href}>{page.primary.label}</ButtonLink>

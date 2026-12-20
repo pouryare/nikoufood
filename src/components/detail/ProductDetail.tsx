@@ -15,7 +15,7 @@ import { categoryPath } from '@/lib/catalog-routes'
 import { toFa } from '@/lib/format'
 import { calcHeading, calcProduct } from '@/lib/calculator'
 import { getListingPages, getPartnershipPage, getProduct, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
-import { breadcrumbLd, productLd } from '@/lib/jsonld'
+import { productLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 
 /** The product detail body, rendered by the shared [section]/[slug] route when section === 'products'. */
@@ -67,7 +67,6 @@ export async function ProductDetail({ slug }: { slug: string }) {
             brand: brand?.name,
             category: category?.name,
           }),
-          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
         ]}
       />
       <PageHeader

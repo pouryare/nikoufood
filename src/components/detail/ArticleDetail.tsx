@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { articleFaq } from '@/lib/article-faq'
 import { articlesEnabled, getArticle, getListingPages, getUi, mediaOf } from '@/lib/cms'
 import { formatJalali } from '@/lib/format'
-import { articleLd, breadcrumbLd, faqLd } from '@/lib/jsonld'
+import { articleLd, faqLd } from '@/lib/jsonld'
 
 /** The article detail body, rendered by the shared [section]/[slug] route when section === 'articles'. */
 export async function ArticleDetail({ slug }: { slug: string }) {
@@ -29,7 +29,6 @@ export async function ArticleDetail({ slug }: { slug: string }) {
         data={[
           articleLd({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, image: cover?.url, publishedAt: article.publishedAt, updatedAt: article.updatedAt }),
           ...(faq.length ? [faqLd(faq)] : []),
-          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
         ]}
       />
       <PageHeader
