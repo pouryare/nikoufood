@@ -2,13 +2,15 @@ import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '../access'
 import { image, richText, slugField, text, textarea } from '../fields/helpers'
 import { revalidateCollectionChange, revalidateCollectionDelete } from '../hooks/revalidate'
+import { scheduleArticle } from './scheduleArticle'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: { singular: 'مقاله / خبر', plural: 'مقالات و اخبار' },
   admin: { group: 'محتوا', useAsTitle: 'title', defaultColumns: ['title', 'publishedAt', '_status'] },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
-  versions: { drafts: { autosave: false } },
+  versions: { drafts: { autosave: false, schedulePublish: true } },
+  endpoints: [{ path: '/:id/schedule-publish', method: 'post', handler: scheduleArticle }],
   hooks: { afterChange: [revalidateCollectionChange], afterDelete: [revalidateCollectionDelete] },
   defaultSort: '-publishedAt',
   fields: [

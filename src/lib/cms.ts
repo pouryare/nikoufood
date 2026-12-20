@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
+import { cache } from 'react'
 import config from '@payload-config'
 import { CMS_CACHE_TAG } from '@/hooks/revalidate'
 import type { Brand, Product, SiteSetting } from '@/payload-types'
@@ -103,19 +104,25 @@ export const getPublicRepresentatives = () =>
   })
 
 /* ---------- articles ---------- */
-export const getArticles = (limit = 24) =>
-  cached(['articles', String(limit)], async (p) =>
-    (await p.find({ collection: 'articles', where: published, sort: '-publishedAt', limit, depth: 1 })).docs,
-  )
+// Scheduled jobs run outside Next.js requests and cannot expire its data cache.
+export const getArticles = cache(async (limit = 24) =>
+  (await (await getCMS()).find({
+    collection: 'articles', where: published, sort: '-publishedAt', limit, depth: 1,
+  })).docs,
+)
 
-export const getArticle = (slug: string) =>
-  cached(['article', slug], async (p) => {
-    const res = await p.find({ collection: 'articles', where: { and: [published, { slug: { equals: slug } }] }, depth: 1, limit: 1 })
-    return res.docs[0] ?? null
+export const getArticle = cache(async (slug: string) => {
+  const cms = await getCMS()
+  const result = await cms.find({
+    collection: 'articles', where: { and: [published, { slug: { equals: slug } }] }, depth: 1, limit: 1,
   })
+  return result.docs[0] ?? null
+})
 
-export const hasPublishedArticles = () =>
-  cached(['has-articles'], async (p) => (await p.count({ collection: 'articles', where: published })).totalDocs > 0)
+export const hasPublishedArticles = cache(async () => {
+  const cms = await getCMS()
+  return (await cms.count({ collection: 'articles', where: published })).totalDocs > 0
+})
 
 /** Articles are shown in menus / sitemap only when the settings say so (default: once one is published). */
 export async function articlesEnabled(): Promise<boolean> {

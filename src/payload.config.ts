@@ -74,6 +74,7 @@ export default buildConfig({
     FaqChat,
   ],
   editor: lexicalEditor(),
+  jobs: { autoRun: [{ cron: '* * * * *', disableScheduling: true }] },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
