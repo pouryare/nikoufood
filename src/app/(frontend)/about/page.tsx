@@ -2,15 +2,17 @@ import type { CSSProperties } from 'react'
 import { BoardSection } from '@/components/about/BoardSection'
 import { BrandMark } from '@/components/about/BrandMark'
 import { StoryChapters } from '@/components/about/StoryChapters'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { Icon, iconName } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { RiseText } from '@/components/ui/RiseText'
 import { TiltCard } from '@/components/ui/TiltCard'
-import { getAboutPage, getSiteSettings, getTheme, getUi } from '@/lib/cms'
+import { getAboutPage, getSiteSettings, getTheme, getUi, mediaOf } from '@/lib/cms'
 import { effectsOf } from '@/lib/effects'
 import { toFa } from '@/lib/format'
+import { organizationProfileLd, personLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/seo'
 import { themeColors } from '@/lib/theme'
 
@@ -27,9 +29,14 @@ export default async function AboutPage() {
   const milestones = (about.milestones ?? []).filter((milestone) => milestone.title)
   const values = (about.values ?? []).filter((value) => value.title)
   const fx = effectsOf(settings)
+  const people = (about.boardMembers ?? []).flatMap((member) => {
+    const name = member?.name?.trim()
+    return name ? [personLd({ name, role: member.role, bio: member.bio, image: mediaOf(member.photo)?.url })] : []
+  })
 
   return (
     <>
+      <JsonLd data={organizationProfileLd({ path: '/about', name: header?.title ?? settings.brandName, description: header?.intro, people })} />
       <PageHeader
         eyebrow={header?.eyebrow}
         title={header?.title ?? settings.brandName}

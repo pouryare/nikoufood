@@ -10,10 +10,12 @@ const clean = (obj: Json): Json => Object.fromEntries(Object.entries(obj).filter
 /** Who the company is, for search engines. Only facts that are filled in the CMS are included. */
 export function organizationLd(settings: SiteSetting): Json {
   const logo = mediaOf(settings.logoMark)
+  const address = settings.address?.trim()
+  const { mapLat, mapLng } = settings
   const sameAs = [settings.instagramUrl, settings.telegramUrl, settings.baleUrl, settings.eitaaUrl].filter(Boolean)
   return clean({
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': address ? ['Organization', 'LocalBusiness'] : 'Organization',
     '@id': `${SITE_URL}/#organization`,
     name: settings.brandName,
     alternateName: settings.brandNameLatin,
@@ -23,8 +25,64 @@ export function organizationLd(settings: SiteSetting): Json {
     logo: absoluteUrl(logo?.url ?? '/brand/nikou-mark.png'),
     email: settings.email,
     telephone: settings.phone ? dialable(settings.phone) : undefined,
-    address: settings.address ? { '@type': 'PostalAddress', streetAddress: settings.address, addressCountry: 'IR' } : undefined,
+    address: address ? { '@type': 'PostalAddress', streetAddress: address, addressCountry: 'IR' } : undefined,
+    geo: address && typeof mapLat === 'number' && Math.abs(mapLat) <= 90 && typeof mapLng === 'number' && Math.abs(mapLng) <= 180
+      ? { '@type': 'GeoCoordinates', latitude: mapLat, longitude: mapLng }
+      : undefined,
     sameAs,
+  })
+}
+
+export function organizationProfileLd(input: { path: string; name: string; description?: string | null; people: Json[] }): Json {
+  const url = absoluteUrl(input.path)
+  return clean({
+    '@context': 'https://schema.org',
+    '@type': ['AboutPage', 'ProfilePage'],
+    '@id': url,
+    url,
+    name: input.name,
+    description: input.description,
+    inLanguage: 'fa-IR',
+    mainEntity: { '@id': `${SITE_URL}/#organization` },
+    mentions: input.people,
+  })
+}
+
+export function personLd(input: { name: string; role?: string | null; bio?: string | null; image?: string | null }): Json {
+  return clean({
+    '@type': 'Person',
+    name: input.name,
+    jobTitle: input.role,
+    description: input.bio,
+    image: input.image ? absoluteUrl(input.image) : undefined,
+  })
+}
+
+export function serviceLd(input: { path: string; name?: string | null; description?: string | null; city?: string }): Json {
+  const url = absoluteUrl(input.path)
+  return clean({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    url,
+    name: input.name,
+    description: input.description,
+    provider: { '@id': `${SITE_URL}/#organization` },
+    areaServed: input.city ? { '@type': 'City', name: input.city } : undefined,
+  })
+}
+
+export function videoLd(input: { name: string; contentUrl: string; description?: string | null; thumbnailUrl?: string | null; uploadDate?: string | null }): Json {
+  const contentUrl = absoluteUrl(input.contentUrl)
+  return clean({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    '@id': contentUrl,
+    name: input.name,
+    description: input.description,
+    contentUrl,
+    thumbnailUrl: input.thumbnailUrl ? absoluteUrl(input.thumbnailUrl) : undefined,
+    uploadDate: input.uploadDate,
   })
 }
 
@@ -124,6 +182,7 @@ export function faqLd(items: { question: string; answer: string }[]): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage: 'fa-IR',
     mainEntity: items.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })),
   }
 }
