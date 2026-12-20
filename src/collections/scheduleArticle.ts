@@ -1,5 +1,6 @@
 import type { PayloadHandler } from 'payload'
 import { isStaff } from '../access'
+import type { PayloadJob } from '../payload-types'
 
 export const scheduleArticle: PayloadHandler = async (req) => {
   const { payload, user } = req
@@ -28,11 +29,8 @@ export const scheduleArticle: PayloadHandler = async (req) => {
     return Response.json({ error: 'Set a future publication date on the draft first' }, { status: 409 })
   }
 
-  const { docs: [pending] } = await payload.find({
+  const { docs: [pending] } = await payload.db.find<PayloadJob>({
     collection: 'payload-jobs',
-    depth: 0,
-    overrideAccess: true,
-    req,
     limit: 1,
     where: {
       taskSlug: { equals: 'schedulePublish' },
@@ -55,7 +53,8 @@ export const scheduleArticle: PayloadHandler = async (req) => {
     waitUntil: new Date(date),
     input: {
       type: 'publish',
-      doc: { relationTo: 'articles', value: id },
+      // Payload's Schedule drawer stores and queries document IDs as JSON strings.
+      doc: { relationTo: 'articles', value: String(id) as unknown as number },
       user: { relationTo: user.collection, value: user.id },
     },
     req,
