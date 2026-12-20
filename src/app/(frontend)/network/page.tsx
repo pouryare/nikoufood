@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { getFaqChat, getNetworkPage, getUi } from '@/lib/cms'
-import { faqLd } from '@/lib/jsonld'
+import { faqLd, serviceLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata() {
@@ -26,6 +26,7 @@ export default async function NetworkPage() {
 
   return (
     <>
+      <JsonLd data={serviceLd({ path: '/network', name: header?.title || 'شبکهٔ توزیع نیکو', description: header?.intro })} />
       <PageHeader
         eyebrow={header?.eyebrow}
         title={header?.title ?? ''}

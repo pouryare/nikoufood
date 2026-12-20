@@ -18,12 +18,15 @@ import { TableSection } from '@/components/home/TableSection'
 import { TrustSection } from '@/components/home/TrustSection'
 import { isFilmArt } from '@/components/home/FilmArt'
 import { OriginFilm, type FilmScene, type FilmSide } from '@/components/home/OriginFilm'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { CtaBand } from '@/components/ui/CtaBand'
-import { getFaqChat, getHomePage, getSiteSettings, getTheme, getUi, mediaOf } from '@/lib/cms'
+import { getFaqChat, getHomePage, getSiteSettings, getTheme, getUi, mediaOf, related } from '@/lib/cms'
 import { effectsOf } from '@/lib/effects'
 import { BUTTER_STOPS, FINDER_TEXTS, KITCHEN_TEXTS, MELT_LINE, ROUTE_STEPS, SIZES_TEXTS, TABLE_TEXTS, TRUST_BIG_WORD } from '@/lib/home-defaults'
 import { CHAT_TEXTS } from '@/lib/chat-defaults'
 import { iconName, type IconName } from '@/components/ui/Icon'
+import { videoLd } from '@/lib/jsonld'
+import type { Media } from '@/payload-types'
 import { themeColors } from '@/lib/theme'
 
 import { pageMetadata } from '@/lib/seo'
@@ -112,6 +115,36 @@ export default async function HomePage() {
   const meltVideo = mediaOf(melt.video) ?? mediaOf(melt.videoMobile)
   const meltVideoMobile = mediaOf(melt.videoMobile)
   const fx = effectsOf(settings)
+  const videos = new Map<string, ReturnType<typeof videoLd>>()
+  const describeVideo = (media: number | Media | null | undefined, title: string, description?: string | null, poster?: string | null) => {
+    const video = related(media)
+    if (!video?.url || videos.has(video.url)) return
+    videos.set(video.url, videoLd({
+      name: video.alt?.trim() || title,
+      contentUrl: video.url,
+      description: video.caption?.trim() || description,
+      thumbnailUrl: poster || video.thumbnailURL,
+      uploadDate: video.createdAt,
+    }))
+  }
+  if (melt.enabled !== false && meltVideo) {
+    describeVideo(mediaOf(melt.video) ? melt.video : melt.videoMobile, 'ذوب شدن کره روی برنج', melt.line ?? MELT_LINE)
+  }
+  if (film.enabled !== false && scenes.length) {
+    const intro = useVariant ? variant?.intro : film.intro
+    if (filmVideo || filmVideoMobile) {
+      const source = useVariant ? variant : film
+      describeVideo(filmVideo ? source?.video : source?.videoMobile, film.eyebrow || 'از مزرعه تا سفره', intro)
+    } else {
+      for (const scene of film.scenes ?? []) {
+        const sides = scene.layout === 'split' ? [scene.plant, scene.animal] : [scene.single]
+        for (const side of sides) {
+          const poster = mediaOf(side?.image) ?? mediaOf(side?.imageMobile)
+          describeVideo(mediaOf(side?.video) ? side?.video : side?.videoMobile, side?.title || scene.kicker, side?.text, poster?.url)
+        }
+      }
+    }
+  }
 
   // The travelling butter: which stops are used (all of them until the editor chooses), in page order.
   // In `pat` hero mode the big 3D pat IS the traveller before its journey, so the small
@@ -184,6 +217,7 @@ export default async function HomePage() {
         <SizesSection sizes={home.sizes ?? {}} butterStop={stopAt('sizes')} />
       </div>
       <div id="product-journey">
+        {videos.size ? <JsonLd data={Array.from(videos.values())} /> : null}
         {/* The melt shows only once its clip has been uploaded in the CMS. */}
         {melt.enabled !== false && meltVideo ? (
           <div data-butter-hide="">

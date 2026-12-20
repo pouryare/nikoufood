@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getProducts, getSiteSettings, getUi, productPicture, related } from '@/lib/cms'
 import type { CommercialLanding } from '@/lib/commercial-landings'
-import { collectionLd } from '@/lib/jsonld'
+import { breadcrumbLd, collectionLd, serviceLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 import { pageMetadata } from '@/lib/seo'
 
@@ -23,19 +23,25 @@ export async function CommercialLandingPage({ page }: { page: CommercialLanding 
   ])
   const market = page.catalog?.market
   const products = market ? candidates.filter((product) => product.markets?.some((tag) => related(tag)?.slug === market)) : candidates
+  const trail = [
+    ...(page.path.startsWith('/products/') ? [{ name: 'محصولات', path: '/products' }] : []),
+    ...(page.path.startsWith('/distribution/') ? [{ name: 'شبکهٔ توزیع', path: '/network' }] : []),
+    { name: page.heading, path: page.path },
+  ]
+  const entity = { name: page.heading, description: page.intro, path: page.path }
+  const schema = [breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail])]
+  if (page.service) schema.push(serviceLd({ ...entity, city: page.service.city }))
+  if (products.length) {
+    schema.push(collectionLd({ ...entity, itemPaths: products.map((product) => `/products/${product.slug}`) }))
+  }
   return (
     <>
-      <PageHeader title={page.heading} intro={page.intro} homeLabel={ui.common.home}
-        trail={[
-          ...(page.path.startsWith('/products/') ? [{ name: 'محصولات', path: '/products' }] : []),
-          ...(page.path.startsWith('/distribution/') ? [{ name: 'شبکهٔ توزیع', path: '/network' }] : []),
-          { name: page.heading, path: page.path },
-        ]} />
+      <JsonLd data={schema} />
+      <PageHeader title={page.heading} intro={page.intro} homeLabel={ui.common.home} trail={trail} />
       <section className="wrap pb-24">
         <ButtonLink href={page.primary.href}>{page.primary.label}</ButtonLink>
         {products.length ? (
           <>
-            <JsonLd data={collectionLd({ name: page.heading, description: page.intro, path: page.path, itemPaths: products.map((product) => `/products/${product.slug}`) })} />
             <h2 className="text-h3 mt-12">محصولات این گروه</h2>
             <ul className="product-grid mt-6">
               {products.map((product, i) => (

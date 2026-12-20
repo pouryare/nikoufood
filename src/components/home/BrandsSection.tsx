@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { BrandPlate } from '@/components/brands/BrandPlate'
 import { BrandSplit, type BrandSplitItem } from '@/components/home/BrandSplit'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { getBrands, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
+import { collectionLd } from '@/lib/jsonld'
 
 type Props = { head: { eyebrow?: string | null; title?: string | null; text?: string | null }; mark?: ReactNode; showAll?: boolean }
 
@@ -15,6 +17,9 @@ export async function BrandsSection({ head, mark, showAll = false }: Props) {
   if (brands.length === 0) return null
   const productsOf = (id: number | string) => products.filter((product) => related(product.brand)?.id === id)
   const countOf = (id: number | string) => productsOf(id).length
+  const schema = showAll ? (
+    <JsonLd data={collectionLd({ name: head.title, description: head.text, path: '/brands', itemPaths: brands.map((brand) => `/brands/${brand.slug}`) })} />
+  ) : null
 
   if (brands.length === 2) {
     const items = brands.map(
@@ -33,6 +38,7 @@ export async function BrandsSection({ head, mark, showAll = false }: Props) {
     ) as [BrandSplitItem, BrandSplitItem]
     return (
       <section className="section-y" data-mood="trust">
+        {schema}
         {mark}
         <div className="wrap">
           <SectionHeading {...head} as={showAll ? 'h1' : 'h2'} />
@@ -46,6 +52,7 @@ export async function BrandsSection({ head, mark, showAll = false }: Props) {
 
   return (
     <section className="section-y" data-mood="trust">
+      {schema}
       {mark}
       <div className="wrap">
         <SectionHeading {...head} as={showAll ? 'h1' : 'h2'} />

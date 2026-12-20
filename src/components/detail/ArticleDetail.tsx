@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { ButtonLink } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { articleFaq } from '@/lib/article-faq'
 import { articlesEnabled, getArticle, getListingPages, getUi, mediaOf } from '@/lib/cms'
 import { formatJalali } from '@/lib/format'
-import { articleLd, breadcrumbLd } from '@/lib/jsonld'
+import { articleLd, breadcrumbLd, faqLd } from '@/lib/jsonld'
 
 /** The article detail body, rendered by the shared [section]/[slug] route when section === 'articles'. */
 export async function ArticleDetail({ slug }: { slug: string }) {
@@ -15,6 +16,7 @@ export async function ArticleDetail({ slug }: { slug: string }) {
   if (!article) notFound()
   const cover = mediaOf(article.coverImage)
   const list = listing.articles?.header
+  const faq = articleFaq(article.content)
 
   const trail = [
     { name: list?.eyebrow || list?.title || '', path: '/articles' },
@@ -26,6 +28,7 @@ export async function ArticleDetail({ slug }: { slug: string }) {
       <JsonLd
         data={[
           articleLd({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, image: cover?.url, publishedAt: article.publishedAt, updatedAt: article.updatedAt }),
+          ...(faq.length ? [faqLd(faq)] : []),
           breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
         ]}
       />
