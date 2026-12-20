@@ -28,8 +28,11 @@ export const scheduleArticle: PayloadHandler = async (req) => {
     return Response.json({ error: 'Set a future publication date on the draft first' }, { status: 409 })
   }
 
-  const { docs: [pending] } = await payload.db.find({
+  const { docs: [pending] } = await payload.find({
     collection: 'payload-jobs',
+    depth: 0,
+    overrideAccess: true,
+    req,
     limit: 1,
     where: {
       taskSlug: { equals: 'schedulePublish' },
@@ -52,7 +55,7 @@ export const scheduleArticle: PayloadHandler = async (req) => {
     waitUntil: new Date(date),
     input: {
       type: 'publish',
-      doc: { relationTo: 'articles', value: String(id) },
+      doc: { relationTo: 'articles', value: id },
       user: { relationTo: user.collection, value: user.id },
     },
     req,
