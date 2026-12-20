@@ -8,7 +8,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { getBrand, getListingPages, getProducts, getSiteSettings, getUi, mediaOf, productPicture, related } from '@/lib/cms'
-import { brandLd, breadcrumbLd } from '@/lib/jsonld'
+import { brandLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 
 /** The brand detail body, rendered by the shared [section]/[slug] route when section === 'brands'. */
@@ -31,7 +31,6 @@ export async function BrandDetail({ slug }: { slug: string }) {
       <JsonLd
         data={[
           brandLd({ name: brand.name, description: brand.description, path: `/brands/${brand.slug}`, logo: logo?.url }),
-          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
         ]}
       />
       <PageHeader

@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { getBrands, getCategories, getFatTypes, getListingPages, getProducts, getSiteSettings, getUi, productPicture, related } from '@/lib/cms'
 import { categoryPath } from '@/lib/catalog-routes'
 import { toFa } from '@/lib/format'
-import { breadcrumbLd, collectionLd } from '@/lib/jsonld'
+import { collectionLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/seo'
 import { productTags } from '@/lib/product-tags'
 
@@ -73,7 +73,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     <>
       <JsonLd
         data={[
-          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
           collectionLd({ name: header?.title, description: header?.intro, path: '/products', itemPaths: products.map((p) => `/products/${p.slug}`) }),
         ]}
       />

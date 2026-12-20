@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { articlesEnabled, getArticles, getListingPages, getUi, mediaOf } from '@/lib/cms'
 import { formatJalali } from '@/lib/format'
-import { breadcrumbLd, collectionLd } from '@/lib/jsonld'
+import { collectionLd } from '@/lib/jsonld'
 import { pageMetadata } from '@/lib/seo'
 
 export async function generateMetadata() {
@@ -27,7 +27,6 @@ export default async function ArticlesPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbLd([{ name: ui.common.home, path: '/' }, ...trail]),
           collectionLd({ name: header?.title, description: header?.intro, path: '/articles', itemPaths: articles.map((a) => `/articles/${a.slug}`) }),
         ]}
       />
