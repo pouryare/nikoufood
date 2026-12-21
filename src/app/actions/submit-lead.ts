@@ -1,5 +1,8 @@
 'use server'
 
+import { recordSeoMetric } from '@/lib/seo/metrics'
+import { isLocalPage } from '@/lib/seo/paths'
+
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -21,7 +24,7 @@ export async function submitLead(type: LeadType, _prev: FormState, formData: For
   // Keep what the visitor typed so a failed submit does not wipe the form.
   const raw: Record<string, string> = {}
   for (const [key, value] of formData.entries()) if (typeof value === 'string' && !key.startsWith('$ACTION')) raw[key] = value
-  const { website, startedAt, sourcePage, ...fields } = raw
+  const { website, startedAt, sourcePage, landingPage, ...fields } = raw
 
   // Spam traps: a hidden field only bots fill in, and a form that was "filled" faster than a human can.
   const elapsed = Date.now() - Number(startedAt || 0)
@@ -79,6 +82,11 @@ export async function submitLead(type: LeadType, _prev: FormState, formData: For
         ipHash,
       },
     })
+
+    const metricPath = (landingPage || sourcePage)?.split(/[?#]/)[0] || '/contact'
+    if (isLocalPage(metricPath)) {
+      await recordSeoMetric(payload, metricPath, 'lead').catch((error) => payload.logger.warn({ err: error }, 'SEO metric failed'))
+    }
 
     try {
       await notifyAdmins(

@@ -31,6 +31,5 @@ export function analyticsTags(settings: Settings): AnalyticsTags | undefined {
   const googleTagManager = validIntegrationId('googleTagManager', settings.googleTagManager)
   const googleAnalytics = googleTagManager ? undefined : validIntegrationId('googleAnalytics', settings.googleAnalytics)
   const microsoftClarity = validIntegrationId('microsoftClarity', settings.microsoftClarity)
-  if (!googleTagManager && !googleAnalytics && !microsoftClarity) return undefined
   return { googleTagManager, googleAnalytics, microsoftClarity, requireConsent: settings.requireConsent !== false }
 }

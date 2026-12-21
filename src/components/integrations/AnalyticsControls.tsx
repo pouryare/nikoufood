@@ -1,5 +1,6 @@
 'use client'
 
+import { SeoTelemetry } from '@/components/seo/SeoTelemetry'
 import Script from 'next/script'
 import { useState, useSyncExternalStore } from 'react'
 import type { AnalyticsTags } from '@/lib/site-integrations'
@@ -105,7 +106,7 @@ export function AnalyticsControls({ tags }: { tags: AnalyticsTags }) {
 
   return (
     <>
-      {enabled ? <MeasurementScripts {...tags} /> : null}
+      {enabled ? <><MeasurementScripts {...tags} /><SeoTelemetry /></> : null}
       {tags.requireConsent ? (
         <>
           <button type="button" className="underline underline-offset-4 hover:text-gold" onClick={() => setSettingsOpen(true)}>

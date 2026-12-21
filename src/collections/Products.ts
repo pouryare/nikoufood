@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '../access'
 import { checkbox, image, itemsField, number, orderField, richText, slugField, text, textarea } from '../fields/helpers'
+import { auditPublishedDocument } from '../lib/seo/audit'
 import { revalidateCollectionChange, revalidateCollectionDelete } from '../hooks/revalidate'
 
 export const Products: CollectionConfig = {
@@ -13,7 +14,7 @@ export const Products: CollectionConfig = {
   },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: { autosave: false } },
-  hooks: { afterChange: [revalidateCollectionChange], afterDelete: [revalidateCollectionDelete] },
+  hooks: { afterChange: [revalidateCollectionChange, auditPublishedDocument], afterDelete: [revalidateCollectionDelete] },
   defaultSort: 'order',
   fields: [
     text('name', 'نام محصول', { required: true }),

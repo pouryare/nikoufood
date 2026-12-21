@@ -40,8 +40,8 @@ export async function generateMetadata() {
   const storedDescription = home.meta?.description?.trim()
   const seoTitle = storedTitle && storedTitle !== 'نیکو اعتماد | کرهٔ تک‌نفرهٔ رستورانی و کرهٔ فله‌ای' ? storedTitle : title
   const seoDescription = storedDescription && storedDescription !== 'تأمین و پخش عمدهٔ کرهٔ تک‌نفره برای سرو کنار چلوکباب و کرهٔ فله‌ای برای رستوران‌ها، کبابی‌ها و مراکز تهیهٔ غذا.' ? storedDescription : description
-  const meta = pageMetadata({ path: '/', title: seoTitle, description: seoDescription })
-  return { ...meta, title: { absolute: seoTitle } }
+  const meta = await pageMetadata({ path: '/', title: seoTitle, description: seoDescription, image: home.meta?.image })
+  return { ...meta, title: { absolute: typeof meta.title === 'string' ? meta.title : seoTitle } }
 }
 
 export default async function HomePage() {

@@ -1,6 +1,6 @@
 {
   "name": "nikoufood",
-  "version": "0.3.18",
+  "version": "0.3.19",
   "private": true,
   "description": "Nikoo Etemad corporate website (Next.js + Payload CMS)",
   "license": "UNLICENSED",
@@ -38,6 +38,7 @@
     "lucide-react": "1.94.0",
     "motion": "14.12.0",
     "next": "16.4.6",
+    "parse5": "8.0.0",
     "payload": "3.93.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",

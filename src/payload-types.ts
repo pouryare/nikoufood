@@ -79,6 +79,9 @@ export interface Config {
     media: Media;
     fonts: Font;
     users: User;
+    'seo-pages': SeoPage;
+    'seo-redirects': SeoRedirect;
+    'seo-audits': SeoAudit;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -99,6 +102,9 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     fonts: FontsSelect<false> | FontsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'seo-pages': SeoPagesSelect<false> | SeoPagesSelect<true>;
+    'seo-redirects': SeoRedirectsSelect<false> | SeoRedirectsSelect<true>;
+    'seo-audits': SeoAuditsSelect<false> | SeoAuditsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -144,6 +150,7 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      seoPageAudit: TaskSeoPageAudit;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -717,6 +724,83 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-pages".
+ */
+export interface SeoPage {
+  id: number;
+  path: string;
+  keyword?: string | null;
+  cluster?: string | null;
+  primaryTarget?: boolean | null;
+  title?: string | null;
+  description?: string | null;
+  shareImage?: (number | null) | Media;
+  canonical?: string | null;
+  noIndex?: boolean | null;
+  /**
+   * پرسش‌ها در صفحه نمایش داده می‌شوند. پرسش‌های مقاله را در بخش «پرسش‌های متداول» متن مقاله وارد کنید.
+   */
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  authorName?: string | null;
+  reviewerName?: string | null;
+  reviewedAt?: string | null;
+  reviewDueAt?: string | null;
+  sources?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  relatedPages?:
+    | {
+        path: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-redirects".
+ */
+export interface SeoRedirect {
+  id: number;
+  from: string;
+  to: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-audits".
+ */
+export interface SeoAudit {
+  id: number;
+  path: string;
+  health?: string | null;
+  result?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -784,7 +868,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'seoPageAudit' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -817,7 +901,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'seoPageAudit' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -878,6 +962,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'seo-pages';
+        value: number | SeoPage;
+      } | null)
+    | ({
+        relationTo: 'seo-redirects';
+        value: number | SeoRedirect;
+      } | null)
+    | ({
+        relationTo: 'seo-audits';
+        value: number | SeoAudit;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1238,6 +1334,69 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-pages_select".
+ */
+export interface SeoPagesSelect<T extends boolean = true> {
+  path?: T;
+  keyword?: T;
+  cluster?: T;
+  primaryTarget?: T;
+  title?: T;
+  description?: T;
+  shareImage?: T;
+  canonical?: T;
+  noIndex?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  authorName?: T;
+  reviewerName?: T;
+  reviewedAt?: T;
+  reviewDueAt?: T;
+  sources?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  relatedPages?:
+    | T
+    | {
+        path?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-redirects_select".
+ */
+export interface SeoRedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-audits_select".
+ */
+export interface SeoAuditsSelect<T extends boolean = true> {
+  path?: T;
+  health?: T;
+  result?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4093,6 +4252,16 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSeoPageAudit".
+ */
+export interface TaskSeoPageAudit {
+  input: {
+    path: string;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

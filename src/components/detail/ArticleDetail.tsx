@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { articleFaq } from '@/lib/article-faq'
 import { articlesEnabled, getArticle, getListingPages, getUi, mediaOf } from '@/lib/cms'
 import { formatJalali } from '@/lib/format'
+import { seoSettings } from '@/lib/seo/settings'
 import { articleLd, faqLd } from '@/lib/jsonld'
 
 /** The article detail body, rendered by the shared [section]/[slug] route when section === 'articles'. */
@@ -17,6 +18,7 @@ export async function ArticleDetail({ slug }: { slug: string }) {
   const cover = mediaOf(article.coverImage)
   const list = listing.articles?.header
   const faq = articleFaq(article.content)
+  const seo = await seoSettings(`/articles/${article.slug}`)
 
   const trail = [
     { name: list?.eyebrow || list?.title || '', path: '/articles' },
@@ -27,7 +29,7 @@ export async function ArticleDetail({ slug }: { slug: string }) {
     <>
       <JsonLd
         data={[
-          articleLd({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, image: cover?.url, publishedAt: article.publishedAt, updatedAt: article.updatedAt }),
+          articleLd({ title: article.title, description: article.excerpt, path: `/articles/${article.slug}`, image: cover?.url, publishedAt: article.publishedAt, updatedAt: article.updatedAt, authorName: seo?.authorName }),
           ...(faq.length ? [faqLd(faq)] : []),
         ]}
       />

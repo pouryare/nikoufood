@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '../access'
 import { checkbox, image, orderField, richText, slugField, text, textarea } from '../fields/helpers'
+import { auditPublishedDocument } from '../lib/seo/audit'
 import { revalidateCollectionChange, revalidateCollectionDelete } from '../hooks/revalidate'
 
 export const Brands: CollectionConfig = {
@@ -9,7 +10,7 @@ export const Brands: CollectionConfig = {
   admin: { group: 'محصولات', useAsTitle: 'name', defaultColumns: ['name', 'slug', '_status', 'updatedAt'] },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: { autosave: false } },
-  hooks: { afterChange: [revalidateCollectionChange], afterDelete: [revalidateCollectionDelete] },
+  hooks: { afterChange: [revalidateCollectionChange, auditPublishedDocument], afterDelete: [revalidateCollectionDelete] },
   defaultSort: 'order',
   fields: [
     text('name', 'نام برند', { required: true }),

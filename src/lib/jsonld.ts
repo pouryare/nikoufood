@@ -120,7 +120,7 @@ export function productLd(input: { name: string; description?: string | null; pa
   })
 }
 
-export function articleLd(input: { title: string; description?: string | null; path: string; image?: string | null; publishedAt?: string | null; updatedAt?: string | null }): Json {
+export function articleLd(input: { title: string; description?: string | null; path: string; image?: string | null; publishedAt?: string | null; updatedAt?: string | null; authorName?: string | null }): Json {
   return clean({
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -131,7 +131,7 @@ export function articleLd(input: { title: string; description?: string | null; p
     datePublished: input.publishedAt,
     dateModified: input.updatedAt ?? input.publishedAt,
     inLanguage: 'fa-IR',
-    author: { '@id': `${SITE_URL}/#organization` },
+    author: input.authorName ? { '@type': 'Person', name: input.authorName } : { '@id': `${SITE_URL}/#organization` },
     publisher: { '@id': `${SITE_URL}/#organization` },
   })
 }
