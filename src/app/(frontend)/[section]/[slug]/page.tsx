@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: { params: Params }) {
       ? 'خرید عمده کره گیاهی ۱۰ گرمی آلانیک | کره تک‌نفره رستورانی'
       : `خرید عمده ${brand && category ? details : product.name}`
     const description = `${product.shortDescription?.trim() || product.name} استعلام قیمت عمده و هماهنگی شرایط تحویل از نیکو اعتماد.`
-    const meta = pageMetadata({ title, description, path: `/products/${product.slug}`, meta: product.meta, image: product.images?.[0]?.image })
-    return { ...meta, title: { absolute: product.meta?.title?.trim() || title } }
+    const meta = await pageMetadata({ title, description, path: `/products/${product.slug}`, meta: product.meta, image: product.images?.[0]?.image })
+    return { ...meta, title: { absolute: typeof meta.title === 'string' ? meta.title : product.meta?.title?.trim() || title } }
   }
   if (section === 'brands') {
     const brand = await getBrand(slug)

@@ -1,3 +1,4 @@
+import { SeoMissingPage } from '@/components/seo/SeoTelemetry'
 import Link from 'next/link'
 import './(frontend)/globals.css'
 import { bodyFont, displayFont } from './(frontend)/fonts'
@@ -10,7 +11,7 @@ export default function GlobalNotFound() {
   const t = UI_DEFAULTS.errors
   return (
     <html lang="fa" dir="rtl" className={`${bodyFont.variable} ${displayFont.variable}`}>
-      <body className="grid min-h-svh place-items-center px-6 text-center">
+      <body className="grid min-h-svh place-items-center px-6 text-center"><SeoMissingPage />
         <div className="max-w-xl">
           <p aria-hidden className="text-hero text-gold/90">۴۰۴</p>
           <h1 className="mt-4 text-h2">{t.notFoundTitle}</h1>

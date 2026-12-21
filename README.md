@@ -112,3 +112,11 @@ Before an upgrade the installer checks that the file is for this machine type (x
 - `pnpm lint` and `npx tsc --noEmit` must stay clean; `pnpm build` needs no database.
 - `tools/render` (Playwright) renders the butter stand-in pictures; `node tools/make-icons.cjs` rebuilds the fallback icons and share image from the logo. Neither is part of the site build.
 - The fonts need licence codes from FontIran; until then they stay in this private repository.
+
+## SEO workspace
+
+In Payload, open **سئو → سئوی صفحات**. Create an entry with its exact public path. The page keeps its generated metadata for blank fields. Use one primary target per keyword cluster, and add related pages, FAQ entries and review details as needed. For articles, edit the visible FAQ under the “پرسش‌های متداول” heading in the article body. Publication audits run a few minutes after a publish or SEO edit, with an immediate check available in the list view.
+
+Enable analytics in Site Settings to collect aggregate contact clicks and mobile web vitals, subject to the existing consent setting. Successful forms and missing-page requests are counted separately. The panel reports the last 30 days. It stores counts and timing values without visitor IDs. These are engagement measures rather than confirmed phone calls or WhatsApp messages.
+
+To connect Search Console, set `GSC_PROPERTY` (for example `sc-domain:nikoufood.ir`), `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET`, and `GSC_REFRESH_TOKEN` on the server. Use the `webmasters.readonly` OAuth scope and an account with access to the property. The dashboard stays usable without Search Console.

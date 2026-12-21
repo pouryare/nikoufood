@@ -1,3 +1,4 @@
+import { SeoPageExtras } from "@/components/seo/SeoPageExtras"
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { LogoMark } from '@/components/brand/LogoMark'
@@ -100,6 +101,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           />
           <main id="main" className="flex-1">
             {children}
+            <SeoPageExtras />
           </main>
           <Footer settings={settings} columns={columns} channels={channels} ui={ui} />
           <MessengerDock channels={dockChannels} label={ui.contact.dockLabel} closeLabel={ui.common.close} />

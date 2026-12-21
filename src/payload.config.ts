@@ -18,6 +18,8 @@ import { Products } from './collections/Products'
 import { Provinces } from './collections/Provinces'
 import { Representatives } from './collections/Representatives'
 import { FatTypes, Markets, ProductCategories } from './collections/Taxonomies'
+import { SeoPages, SeoRedirects, SeoAudits } from './collections/SeoPages'
+import { SeoPageAudit } from './lib/seo/audit'
 import { Users } from './collections/Users'
 import { FaqChat } from './globals/FaqChat'
 import { Navigation } from './globals/Navigation'
@@ -58,6 +60,9 @@ export default buildConfig({
     Media,
     Fonts,
     Users,
+    SeoPages,
+    SeoRedirects,
+    SeoAudits,
   ],
   globals: [
     SiteSettings,
@@ -74,7 +79,7 @@ export default buildConfig({
     FaqChat,
   ],
   editor: lexicalEditor(),
-  jobs: { autoRun: [{ cron: '* * * * *', disableScheduling: true }] },
+  jobs: { tasks: [SeoPageAudit], autoRun: [{ cron: '* * * * *', disableScheduling: true }] },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({

@@ -1,3 +1,4 @@
+import { queuePageAudit } from '../lib/seo/audit'
 import type { GlobalConfig } from 'payload'
 import { anyone, isStaff } from '../access'
 import {
@@ -22,7 +23,12 @@ const page = (slug: string, label: string, fields: GlobalConfig['fields']): Glob
   label,
   admin: { group: 'صفحه‌ها' },
   access: { read: anyone, update: isStaff },
-  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange] },
+  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange, async ({ doc, req }) => {
+    const path = { 'home-page': '/', 'about-page': '/about', 'network-page': '/network',
+      'representation-page': '/agency', 'contact-page': '/contact' }[slug]
+    if (path) await queuePageAudit(req.payload, path, req)
+    return doc
+  }] },
   fields,
 })
 

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { mediaOf } from './cms'
 import { absoluteUrl } from './site'
+import { seoSettings } from './seo/settings'
 import { socialCardFor } from './social-cards'
 
 type SeoGroup = { title?: string | null; description?: string | null; image?: unknown } | null | undefined
@@ -24,13 +25,15 @@ const trim = (value: string | null | undefined, max: number) => {
 }
 
 /** Builds the <head> tags of a page: CMS values first, sensible fallbacks after. */
-export function pageMetadata({ title, description, path, meta, image, type = 'website', noIndex }: Input): Metadata {
-  const finalTitle = trim(meta?.title || title, 70) || undefined
-  const finalDescription = trim(meta?.description || description, 170) || undefined
+export async function pageMetadata({ title, description, path, meta, image, type = 'website', noIndex }: Input): Promise<Metadata> {
+  const settings = await seoSettings(path)
+  const canonical = absoluteUrl(settings?.canonical || path)
+  const finalTitle = trim(settings?.title || meta?.title || title, 70) || undefined
+  const finalDescription = trim(settings?.description || meta?.description || description, 170) || undefined
   const card = socialCardFor(path)
-  const socialTitle = trim(card.isLanding ? card.title : meta?.title || title || card.title, 70)
-  const socialDescription = trim(card.isLanding ? card.description : meta?.description || description || card.description, 170)
-  const shareImage = card.isLanding ? null : mediaOf(meta?.image) ?? mediaOf(image)
+  const socialTitle = trim(settings?.title || meta?.title || title || card.title, 70)
+  const socialDescription = trim(settings?.description || meta?.description || description || card.description, 170)
+  const shareImage = mediaOf(settings?.shareImage) ?? mediaOf(meta?.image) ?? (card.isLanding ? null : mediaOf(image))
   const images = shareImage ? [{ url: absoluteUrl(shareImage.url), width: shareImage.width, height: shareImage.height, alt: shareImage.alt || socialTitle }]
     : [{ url: absoluteUrl(card.image), width: 1200, height: 630, alt: card.title }]
 
@@ -38,9 +41,9 @@ export function pageMetadata({ title, description, path, meta, image, type = 'we
     // Left out (not set to undefined) when empty, so the site-wide title and description still apply.
     ...(finalTitle ? { title: finalTitle } : {}),
     ...(finalDescription ? { description: finalDescription } : {}),
-    alternates: { canonical: absoluteUrl(path) },
-    openGraph: { type, title: socialTitle, description: socialDescription, url: absoluteUrl(path), siteName: 'نیکو اعتماد', locale: 'fa_IR', images },
+    alternates: { canonical },
+    openGraph: { type, title: socialTitle, description: socialDescription, url: canonical, siteName: 'نیکو اعتماد', locale: 'fa_IR', images },
     twitter: { card: 'summary_large_image', title: socialTitle, description: socialDescription, images },
-    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
+    ...(noIndex || settings?.noIndex ? { robots: { index: false, follow: true } } : {}),
   }
 }

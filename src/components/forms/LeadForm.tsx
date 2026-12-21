@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useEffect, useRef, useState } from 'react'
+import { seoLandingPage } from '@/components/seo/SeoTelemetry'
 import { submitLead } from '@/app/actions/submit-lead'
 import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
@@ -58,6 +59,7 @@ function Form({ type, fields, provinces = [], defaultProvince, businessTypes = [
   // The timestamp is added when sending, because React empties uncontrolled hidden inputs after each submit.
   const send = (formData: FormData) => {
     formData.set('startedAt', String(startedAt.current))
+    formData.set('landingPage', seoLandingPage())
     return formAction(formData)
   }
 

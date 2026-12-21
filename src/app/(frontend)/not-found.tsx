@@ -1,3 +1,4 @@
+import { SeoMissingPage } from '@/components/seo/SeoTelemetry'
 import { ButterRiceToy } from '@/components/fun/ButterRiceToy'
 import { ButtonLink } from '@/components/ui/Button'
 import { getUi } from '@/lib/cms'
@@ -8,6 +9,7 @@ export default async function NotFound() {
   const ui = await getUi()
   return (
     <section className="section-y">
+      <SeoMissingPage />
       <div className="wrap mx-auto max-w-2xl text-center">
         <p aria-hidden className="text-hero text-gold-sheen pour">
           <span data-stretch="">۴۰۴</span>

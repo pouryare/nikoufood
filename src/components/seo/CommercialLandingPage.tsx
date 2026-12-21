@@ -10,9 +10,9 @@ import { collectionLd, serviceLd } from '@/lib/jsonld'
 import { productTags } from '@/lib/product-tags'
 import { pageMetadata } from '@/lib/seo'
 
-export function commercialMetadata(page: CommercialLanding) {
-  const meta = pageMetadata({ title: page.title, description: page.intro, path: page.path })
-  return { ...meta, title: { absolute: page.title } }
+export async function commercialMetadata(page: CommercialLanding) {
+  const meta = await pageMetadata({ title: page.title, description: page.intro, path: page.path })
+  return { ...meta, title: { absolute: typeof meta.title === 'string' ? meta.title : page.title } }
 }
 
 export async function CommercialLandingPage({ page }: { page: CommercialLanding }) {

@@ -1,3 +1,4 @@
+import * as seoWorkspace from './20261221_090000_seo_workspace';
 import * as scheduledArticleJobs from './20261220_170000_scheduled_article_jobs';
 import * as siteIntegrations from './20261220_000000_site_integrations';
 import * as editorialCopyFields from './20261219_000000_editorial_copy_fields';
@@ -103,4 +104,5 @@ export const migrations = [
   { name: '20261219_000000_editorial_copy_fields', up: editorialCopyFields.up, down: editorialCopyFields.down },
   { name: '20261220_000000_site_integrations', up: siteIntegrations.up, down: siteIntegrations.down },
   { name: '20261220_170000_scheduled_article_jobs', up: scheduledArticleJobs.up, down: scheduledArticleJobs.down },
+  { name: '20261221_090000_seo_workspace', up: seoWorkspace.up, down: seoWorkspace.down },
 ];
