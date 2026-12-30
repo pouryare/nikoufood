@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '../access'
 import { checkbox, image, itemsField, number, orderField, richText, slugField, text, textarea } from '../fields/helpers'
+import { indexNowBeforeChange, indexNowAfterChange, indexNowBeforeDelete, indexNowAfterDelete } from '../lib/seo/indexnow-hooks'
 import { auditPublishedDocument } from '../lib/seo/audit'
 import { revalidateCollectionChange, revalidateCollectionDelete } from '../hooks/revalidate'
 
@@ -14,7 +15,11 @@ export const Products: CollectionConfig = {
   },
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: { autosave: false } },
-  hooks: { afterChange: [revalidateCollectionChange, auditPublishedDocument], afterDelete: [revalidateCollectionDelete] },
+  hooks: {
+    beforeChange: [indexNowBeforeChange], beforeDelete: [indexNowBeforeDelete],
+    afterChange: [revalidateCollectionChange, auditPublishedDocument, indexNowAfterChange],
+    afterDelete: [revalidateCollectionDelete, indexNowAfterDelete],
+  },
   defaultSort: 'order',
   fields: [
     text('name', 'نام محصول', { required: true }),

@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react'
-import { CtaBand } from '@/components/ui/CtaBand'
 import { LeadForm } from '@/components/forms/LeadForm'
 import { NeedsCalculator } from '@/components/products/NeedsCalculator'
 import { FeatureRows } from '@/components/ui/FeatureRows'

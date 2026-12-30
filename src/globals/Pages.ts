@@ -15,6 +15,7 @@ import {
   text,
   textarea,
 } from '../fields/helpers'
+import { indexNowGlobalChange } from '../lib/seo/indexnow-hooks'
 import { revalidateGlobalChange } from '../hooks/revalidate'
 import { applyUploadEditsGlobal } from '../hooks/apply-upload-edits'
 
@@ -23,7 +24,7 @@ const page = (slug: string, label: string, fields: GlobalConfig['fields']): Glob
   label,
   admin: { group: 'صفحه‌ها' },
   access: { read: anyone, update: isStaff },
-  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange, async ({ doc, req }) => {
+  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange, indexNowGlobalChange, async ({ doc, req }) => {
     const path = { 'home-page': '/', 'about-page': '/about', 'network-page': '/network',
       'representation-page': '/agency', 'contact-page': '/contact' }[slug]
     if (path) await queuePageAudit(req.payload, path, req)

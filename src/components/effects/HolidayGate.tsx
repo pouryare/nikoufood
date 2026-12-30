@@ -21,15 +21,15 @@ type Props = {
  * a page left open across the Persian-calendar day boundary updates on its own.
  */
 export function HolidayGate({ holidays, enabled, closeLabel }: Props) {
+  return enabled ? <ActiveHolidayGate holidays={holidays} closeLabel={closeLabel} /> : null
+}
+
+function ActiveHolidayGate({ holidays, closeLabel }: Omit<Props, 'enabled'>) {
   const [today, setToday] = useState<HolidayData | null>(null)
 
   useEffect(() => {
-    if (!enabled) {
-      setToday(null)
-      return
-    }
     const check = () => setToday(activeHoliday(holidays))
-    check()
+    const initialCheck = window.setTimeout(check, 0)
     const onVisible = () => {
       if (document.visibilityState === 'visible') check()
     }
@@ -39,9 +39,10 @@ export function HolidayGate({ holidays, enabled, closeLabel }: Props) {
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', check)
+      window.clearTimeout(initialCheck)
       window.clearInterval(timer)
     }
-  }, [holidays, enabled])
+  }, [holidays])
 
   if (!today) return null
   return <Holiday name={today.name} greeting={today.greeting} look={today.look} link={today.link} closeLabel={closeLabel} />

@@ -2,6 +2,7 @@ import type { CollectionConfig, TextField } from 'payload'
 import { isAdmin, isStaff, nobody } from '../access'
 import { image, text, textarea } from '../fields/helpers'
 import { isLocalPage } from '../lib/seo/paths'
+import { indexNowBeforeChange, indexNowAfterChange, indexNowBeforeDelete, indexNowAfterDelete } from '../lib/seo/indexnow-hooks'
 import { queuePageAudit } from '../lib/seo/audit'
 import { seoOverview } from '../lib/seo/report'
 import { revalidateCollectionChange, revalidateCollectionDelete } from '../hooks/revalidate'
@@ -31,11 +32,12 @@ export const SeoPages: CollectionConfig = {
     } },
   ],
   hooks: {
+    beforeChange: [indexNowBeforeChange], beforeDelete: [indexNowBeforeDelete],
     afterChange: [revalidateCollectionChange, async ({ doc, req }) => {
       await queuePageAudit(req.payload, doc.path, req)
       return doc
-    }],
-    afterDelete: [revalidateCollectionDelete],
+    }, indexNowAfterChange],
+    afterDelete: [revalidateCollectionDelete, indexNowAfterDelete],
   },
   fields: [
     { ...pathField('path', 'مسیر صفحه', true), unique: true },
@@ -81,7 +83,10 @@ export const SeoRedirects: CollectionConfig = {
         throw new Error('مقصد باید صفحهٔ نهایی باشد. ابتدا ریدایرکت‌های وابسته را اصلاح کنید.')
       }
       return data
-    }],
+    }, indexNowBeforeChange],
+    beforeDelete: [indexNowBeforeDelete],
+    afterChange: [indexNowAfterChange],
+    afterDelete: [indexNowAfterDelete],
   },
   fields: [{ ...pathField('from', 'مسیر قبلی', true), unique: true }, pathField('to', 'مسیر جدید', true)],
 }

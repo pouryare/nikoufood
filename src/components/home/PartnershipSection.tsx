@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import Link from 'next/link'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Icon, iconName } from '@/components/ui/Icon'
 import { getPartnershipPage, getRepresentationPage, getUi } from '@/lib/cms'
@@ -63,18 +64,20 @@ export async function PartnershipSection({ head }: Props) {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <a
+          <Link
+            prefetch={false}
             href="/contact"
             className="inline-flex items-center rounded-full border border-gold bg-gold/15 px-5 py-2 text-small font-bold text-gold"
           >
             {ui.contact.partnershipTab}
-          </a>
-          <a
+          </Link>
+          <Link
+            prefetch={false}
             href="/contact?type=representation"
             className="inline-flex items-center rounded-full border border-border px-5 py-2 text-small font-bold text-muted transition-colors hover:border-gold/60 hover:text-gold"
           >
             {ui.contact.representationTab}
-          </a>
+          </Link>
         </div>
       </div>
     </section>

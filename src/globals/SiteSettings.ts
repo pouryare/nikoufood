@@ -5,6 +5,7 @@ import { checkbox, image, itemsField, linkGroup, number, text, textarea } from '
 import { PERSIAN_MONTHS } from '../lib/holidays'
 import { MOODS } from '../lib/moods'
 import { SOUNDS } from '../lib/sound-names'
+import { indexNowGlobalChange } from '../lib/seo/indexnow-hooks'
 import { revalidateGlobalChange } from '../hooks/revalidate'
 import { applyUploadEditsGlobal } from '../hooks/apply-upload-edits'
 
@@ -22,7 +23,7 @@ export const SiteSettings: GlobalConfig = {
   label: 'تنظیمات سایت',
   admin: { group: 'تنظیمات' },
   access: { read: anyone, update: isStaff },
-  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange] },
+  hooks: { beforeOperation: [applyUploadEditsGlobal], afterChange: [revalidateGlobalChange, indexNowGlobalChange] },
   fields: [
     {
       type: 'tabs',

@@ -120,3 +120,21 @@ In Payload, open **سئو → سئوی صفحات**. Create an entry with its ex
 Enable analytics in Site Settings to collect aggregate contact clicks and mobile web vitals, subject to the existing consent setting. Successful forms and missing-page requests are counted separately. The panel reports the last 30 days. It stores counts and timing values without visitor IDs. These are engagement measures rather than confirmed phone calls or WhatsApp messages.
 
 To connect Search Console, set `GSC_PROPERTY` (for example `sc-domain:nikoufood.ir`), `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET`, and `GSC_REFRESH_TOKEN` on the server. Use the `webmasters.readonly` OAuth scope and an account with access to the property. The dashboard stays usable without Search Console.
+
+### IndexNow
+
+The production site ships a persistent, public IndexNow verification key. The root verification file is served by Next.js at `https://nikoufood.ir/a31aaed8f9ab0d5dd68979e20618d00d322cd76ff3d9f41a26a898353b76649e.txt`. The file contains the key used by the server-side submission task.
+
+Deploy using the normal release process (including the new Payload jobs migration). Check that the public HTTPS key URL returns 200 and the exact key as plain text:
+
+```bash
+curl -fsS https://nikoufood.ir/a31aaed8f9ab0d5dd68979e20618d00d322cd76ff3d9f41a26a898353b76649e.txt
+```
+
+Then set `INDEXNOW_ENABLED=true` in the production server environment (`/etc/nikou/env` for the installer, or the Compose environment file for a manual Docker install) and restart the application. The runtime site URL must be exactly `https://nikoufood.ir` (with an optional trailing slash). Keep the flag false in development, CI and staging.
+
+Products, brands, articles (including scheduled publishes), CMS page copy, article visibility, page SEO settings and redirects trigger notifications when a public canonical page changes or is removed. Draft-only edits, identical saves and non-indexable pages are excluded. A renamed published document submits both its old and new public paths. The article listing is also notified when its public cards or visibility change. Notifications are queued in Payload and submitted in batches by its existing jobs runner, usually within two minutes of the change. There are three attempts at most for a transient HTTP/network failure; remote failures do not block content publication.
+
+Look for **IndexNow accepted URL changes** in application logs after the next legitimate publication. A 200 or 202 response indicates reception, and 202 means ownership validation is pending. If a submission fails, inspect the failed `indexNowSubmit` job in the Payload jobs collection and the **IndexNow submission failed** log. Verify the root key URL, host and environment first. To recover, an administrator can resubmit only the affected URLs by POSTing the failed job's paths (converted to absolute apex URLs) in an IndexNow JSON request using the documented key, host and `urlList`, or requeue its original input using Payload's Local API. Avoid creating fake publication changes to trigger recovery. See [IndexNow documentation](https://www.indexnow.org/documentation) for status codes and payload format. No bulk initial submission is made.
+
+Run the focused tests locally with `pnpm exec tsx --test tests/indexnow.test.ts`. The optional database integration check uses a fresh migrated PostgreSQL database named `nikou_indexnow` on 127.0.0.1. Set `INDEXNOW_TEST_DATABASE_URL` to that disposable database and run `pnpm exec tsx tests/indexnow.integration.ts`. It runs the actual Payload scheduling and submission tasks with a mocked IndexNow endpoint.

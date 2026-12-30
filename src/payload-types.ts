@@ -151,6 +151,7 @@ export interface Config {
   jobs: {
     tasks: {
       seoPageAudit: TaskSeoPageAudit;
+      indexNowSubmit: TaskIndexNowSubmit;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -868,7 +869,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'seoPageAudit' | 'schedulePublish';
+        taskSlug: 'inline' | 'seoPageAudit' | 'indexNowSubmit' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -901,7 +902,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'seoPageAudit' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'seoPageAudit' | 'indexNowSubmit' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -4260,6 +4261,24 @@ export interface CollectionsWidget {
 export interface TaskSeoPageAudit {
   input: {
     path: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskIndexNowSubmit".
+ */
+export interface TaskIndexNowSubmit {
+  input: {
+    paths:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
   output?: unknown;
 }

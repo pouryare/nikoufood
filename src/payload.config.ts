@@ -19,6 +19,7 @@ import { Provinces } from './collections/Provinces'
 import { Representatives } from './collections/Representatives'
 import { FatTypes, Markets, ProductCategories } from './collections/Taxonomies'
 import { SeoPages, SeoRedirects, SeoAudits } from './collections/SeoPages'
+import { IndexNowSubmit } from './lib/seo/indexnow'
 import { SeoPageAudit } from './lib/seo/audit'
 import { Users } from './collections/Users'
 import { FaqChat } from './globals/FaqChat'
@@ -79,7 +80,7 @@ export default buildConfig({
     FaqChat,
   ],
   editor: lexicalEditor(),
-  jobs: { tasks: [SeoPageAudit], autoRun: [{ cron: '* * * * *', disableScheduling: true }] },
+  jobs: { tasks: [SeoPageAudit, IndexNowSubmit], autoRun: [{ cron: '* * * * *', disableScheduling: true }] },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({

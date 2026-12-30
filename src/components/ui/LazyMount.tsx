@@ -27,8 +27,8 @@ export function LazyMount({ children, minHeight, rootMargin = '200px', className
     if (!el) return
     // No observer support (very old browsers): just show it.
     if (typeof IntersectionObserver !== 'function') {
-      setShown(true)
-      return
+      const fallback = window.setTimeout(() => setShown(true), 0)
+      return () => window.clearTimeout(fallback)
     }
     const io = new IntersectionObserver(
       (entries) => {

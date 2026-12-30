@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, publishedOrStaff } from '../access'
 import { image, richText, slugField, text, textarea } from '../fields/helpers'
+import { indexNowBeforeChange, indexNowAfterChange, indexNowBeforeDelete, indexNowAfterDelete } from '../lib/seo/indexnow-hooks'
 import { auditPublishedDocument } from '../lib/seo/audit'
 import { revalidateCollectionChange, revalidateCollectionDelete } from '../hooks/revalidate'
 import { scheduleArticle } from './scheduleArticle'
@@ -12,7 +13,11 @@ export const Articles: CollectionConfig = {
   access: { read: publishedOrStaff, create: isStaff, update: isStaff, delete: isStaff },
   versions: { drafts: { autosave: false, schedulePublish: true } },
   endpoints: [{ path: '/:id/schedule-publish', method: 'post', handler: scheduleArticle }],
-  hooks: { afterChange: [revalidateCollectionChange, auditPublishedDocument], afterDelete: [revalidateCollectionDelete] },
+  hooks: {
+    beforeChange: [indexNowBeforeChange], beforeDelete: [indexNowBeforeDelete],
+    afterChange: [revalidateCollectionChange, auditPublishedDocument, indexNowAfterChange],
+    afterDelete: [revalidateCollectionDelete, indexNowAfterDelete],
+  },
   defaultSort: '-publishedAt',
   fields: [
     text('title', 'عنوان', { required: true }),
