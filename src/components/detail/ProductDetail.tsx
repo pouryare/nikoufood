@@ -2,6 +2,8 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { CSSProperties } from 'react'
+import { RatingForm } from '@/components/products/RatingForm'
+import { getProductRatings } from '@/lib/cms'
 import { NeedsCalculator } from '@/components/products/NeedsCalculator'
 import { PackShowcase } from '@/components/products/PackShowcase'
 import { ProductGallery } from './ProductGallery'
@@ -23,6 +25,11 @@ export async function ProductDetail({ slug }: { slug: string }) {
   const [product, settings, ui, listing] = await Promise.all([getProduct(slug), getSiteSettings(), getUi(), getListingPages()])
   if (!product) notFound()
 
+  const ratings = await getProductRatings(product.id)
+  const rating = ratings.length ? {
+    ratingValue: Math.round(ratings.reduce((sum, item) => sum + item.stars, 0) / ratings.length * 100) / 100,
+    ratingCount: ratings.length,
+  } : undefined
   const brand = related(product.brand)
   const category = related(product.category)
   const fatType = related(product.fatType)
@@ -66,6 +73,7 @@ export async function ProductDetail({ slug }: { slug: string }) {
             image: standIn ? undefined : media?.url,
             brand: brand?.name,
             category: category?.name,
+            rating,
           }),
         ]}
       />
@@ -117,6 +125,15 @@ export async function ProductDetail({ slug }: { slug: string }) {
                   </div>
                 ))}
             </dl>
+
+            <section className="panel p-6">
+              <h2 className="text-h3">امتیاز مشتریان</h2>
+              {rating ? <p className="mt-3 font-bold">{toFa(rating.ratingValue)} از ۵ ★ ({toFa(rating.ratingCount)} امتیاز)</p> : <p className="mt-3 text-muted">هنوز امتیازی منتشر نشده است.</p>}
+              <ul className="grid gap-3 mt-4">
+                {ratings.map((item) => <li key={item.id}><strong>{item.reviewer}</strong> · {toFa(item.stars)} از ۵{item.comment && <p>{item.comment}</p>}</li>)}
+              </ul>
+              <RatingForm productId={product.id} />
+            </section>
 
             {variants.length ? (
               <div data-reveal>

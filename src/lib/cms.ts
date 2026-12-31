@@ -195,3 +195,8 @@ export function productPicture(product: Pick<Product, 'images' | 'category'>, se
 
 export const getUi = async (): Promise<UiTexts> =>
   mergeUi(await cached(['ui-texts'], (p) => p.findGlobal({ slug: 'ui-texts' })))
+
+export const getProductRatings = (productId: number) => cached(['product-ratings', String(productId)], async (p) =>
+  (await p.find({ collection: 'product-ratings', where: { product: { equals: productId }, status: { equals: 'approved' } },
+    pagination: false, depth: 0, select: { reviewer: true, stars: true, comment: true },
+  })).docs)

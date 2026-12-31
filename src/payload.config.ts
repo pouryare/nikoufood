@@ -15,6 +15,7 @@ import { Fonts } from './collections/Fonts'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Products } from './collections/Products'
+import { ProductRatings } from './collections/ProductRatings'
 import { Provinces } from './collections/Provinces'
 import { Representatives } from './collections/Representatives'
 import { FatTypes, Markets, ProductCategories } from './collections/Taxonomies'
@@ -50,6 +51,7 @@ export default buildConfig({
   },
   collections: [
     Products,
+    ProductRatings,
     Brands,
     ProductCategories,
     FatTypes,

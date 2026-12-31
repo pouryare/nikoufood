@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     products: Product;
+    'product-ratings': ProductRating;
     brands: Brand;
     'product-categories': ProductCategory;
     'fat-types': FatType;
@@ -91,6 +92,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     products: ProductsSelect<false> | ProductsSelect<true>;
+    'product-ratings': ProductRatingsSelect<false> | ProductRatingsSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'fat-types': FatTypesSelect<false> | FatTypesSelect<true>;
@@ -555,6 +557,21 @@ export interface Market {
         | 'pin'
       )
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-ratings".
+ */
+export interface ProductRating {
+  id: number;
+  product: number | Product;
+  reviewer: string;
+  stars: number;
+  comment?: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  ipHash?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1087,6 +1104,20 @@ export interface ProductsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-ratings_select".
+ */
+export interface ProductRatingsSelect<T extends boolean = true> {
+  product?: T;
+  reviewer?: T;
+  stars?: T;
+  comment?: T;
+  status?: T;
+  ipHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

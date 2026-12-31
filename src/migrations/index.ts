@@ -1,3 +1,4 @@
+import * as productRatings from './20261231_120000_product_ratings';
 import * as indexNow from './20261230_120000_indexnow';
 import * as seoWorkspace from './20261221_090000_seo_workspace';
 import * as scheduledArticleJobs from './20261220_170000_scheduled_article_jobs';
@@ -107,4 +108,5 @@ export const migrations = [
   { name: '20261220_170000_scheduled_article_jobs', up: scheduledArticleJobs.up, down: scheduledArticleJobs.down },
   { name: '20261221_090000_seo_workspace', up: seoWorkspace.up, down: seoWorkspace.down },
   { name: '20261230_120000_indexnow', up: indexNow.up, down: indexNow.down },
+  { name: '20261231_120000_product_ratings', up: productRatings.up, down: productRatings.down },
 ];

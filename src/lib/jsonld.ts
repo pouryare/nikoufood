@@ -107,7 +107,7 @@ export function breadcrumbLd(items: { name: string; path: string }[]): Json {
 }
 
 /** A product without price or offer: this is a corporate catalogue, not a shop. */
-export function productLd(input: { name: string; description?: string | null; path: string; image?: string | null; brand?: string | null; category?: string | null }): Json {
+export function productLd(input: { name: string; description?: string | null; path: string; image?: string | null; brand?: string | null; category?: string | null; rating?: { ratingValue: number; ratingCount: number } }): Json {
   return clean({
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -116,6 +116,7 @@ export function productLd(input: { name: string; description?: string | null; pa
     url: absoluteUrl(input.path),
     image: input.image ? absoluteUrl(input.image) : undefined,
     category: input.category,
+    aggregateRating: input.rating ? { '@type': 'AggregateRating', ...input.rating } : undefined,
     brand: input.brand ? { '@type': 'Brand', name: input.brand } : undefined,
   })
 }
