@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { seoLandingPage } from '@/components/seo/SeoTelemetry'
+import { analyticsAllowed, trackConfirmedLead } from '@/lib/analytics'
 import { submitLead } from '@/app/actions/submit-lead'
 import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
@@ -46,7 +47,12 @@ export function LeadForm(props: LeadFormProps) {
 }
 
 function Form({ type, fields, provinces = [], defaultProvince, businessTypes = [], sourcePage, labels, copy, initialMessage, onAgain }: LeadFormProps & { onAgain: () => void }) {
-  const [state, formAction, pending] = useActionState(submitLead.bind(null, type), idle)
+  const [state, formAction, pending] = useActionState(async (previous: FormState, data: FormData) => {
+    const consentAtSubmission = analyticsAllowed()
+    const result = await submitLead(type, previous, data)
+    trackConfirmedLead(result, consentAtSubmission)
+    return result
+  }, idle)
   const startedAt = useRef(0)
   // The page is rendered on the server, so the moment the visitor can actually start typing is noted here.
   useEffect(() => {

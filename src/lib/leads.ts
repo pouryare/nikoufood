@@ -1,5 +1,7 @@
 import { createHash } from 'crypto'
-import type { Payload } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
+import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
+import type { Lead } from '@/payload-types'
 import { LEAD_STATUS, LEAD_TYPES } from '@/collections/Leads'
 import { escapeHtml } from './format'
 import type { LeadType } from './forms'
@@ -22,23 +24,73 @@ export const LIMITS = {
   maxFillMs: 6 * 60 * 60 * 1000,
 } as const
 
-export async function tooManySubmissions(payload: Payload, ipHash: string): Promise<boolean> {
+export async function tooManySubmissions(payload: Payload, ipHash: string, req?: PayloadRequest): Promise<boolean> {
   const since = new Date(Date.now() - LIMITS.windowMs).toISOString()
   const { totalDocs } = await payload.count({
-    collection: 'leads',
+    collection: 'leads', req,
     where: { and: [{ ipHash: { equals: ipHash } }, { createdAt: { greater_than: since } }] },
   })
   return totalDocs >= LIMITS.perVisitor
 }
 
 /** Same person sending the same form again within a day: acknowledge, but do not create a duplicate. */
-export async function isRecentDuplicate(payload: Payload, type: LeadType, mobile: string): Promise<boolean> {
+export async function isRecentDuplicate(payload: Payload, type: LeadType, mobile: string, req?: PayloadRequest): Promise<boolean> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
   const { totalDocs } = await payload.count({
-    collection: 'leads',
+    collection: 'leads', req,
     where: { and: [{ type: { equals: type } }, { mobile: { equals: mobile } }, { createdAt: { greater_than: since } }] },
   })
   return totalDocs > 0
+}
+
+type NewPublicLead = Pick<Lead, 'type' | 'fullName' | 'mobile' | 'company' | 'businessType' | 'email' | 'message' | 'sourcePage'> & {
+  ipHash: string
+  provinceSlug?: string
+}
+
+type SaveLeadResult =
+  | { kind: 'created'; lead: Lead; provinceName: string }
+  | { kind: 'duplicate' }
+  | { kind: 'rate-limited' }
+  | { kind: 'invalid-province' }
+
+/** The duplicate/rate checks and creation are serialized across app processes in PostgreSQL. */
+export async function savePublicLead(payload: Payload, data: NewPublicLead): Promise<SaveLeadResult> {
+  const req = await createLocalReq({}, payload)
+  const transactionID = await payload.db.beginTransaction()
+  if (!transactionID) throw new Error('Lead creation requires a database transaction')
+  req.transactionID = transactionID
+  try {
+    const session = payload.db.sessions?.[transactionID]
+    if (!session) throw new Error('Lead transaction is unavailable')
+    const db = session.db as NonNullable<Parameters<typeof payload.db.execute>[0]['db']>
+    // Keep lock order consistent and release both locks automatically on commit/rollback.
+    for (const key of [`nikou:lead:ip:${data.ipHash}`, `nikou:lead:mobile:${data.type}:${data.mobile}`]) {
+      await payload.db.execute({ db, sql: sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))` })
+    }
+
+    let result: SaveLeadResult
+    if (await tooManySubmissions(payload, data.ipHash, req)) result = { kind: 'rate-limited' }
+    else if (await isRecentDuplicate(payload, data.type, data.mobile, req)) result = { kind: 'duplicate' }
+    else {
+      const { provinceSlug, ...leadData } = data
+      const province = provinceSlug ? (await payload.find({
+        collection: 'provinces', where: { slug: { equals: provinceSlug } }, limit: 1, depth: 0, req,
+      })).docs[0] : undefined
+      if (provinceSlug && !province) result = { kind: 'invalid-province' }
+      else {
+        const lead = await payload.create({
+          collection: 'leads', data: { ...leadData, status: 'new', province: province?.id }, req,
+        })
+        result = { kind: 'created', lead, provinceName: province?.name ?? '' }
+      }
+    }
+    await payload.db.commitTransaction(transactionID)
+    return result
+  } catch (error) {
+    await payload.db.rollbackTransaction(transactionID)
+    throw error
+  }
 }
 
 type LeadRow = { label: string; value: string }

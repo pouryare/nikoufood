@@ -1,5 +1,8 @@
 import { z } from 'zod'
+import type { EnquiryType } from './lead-types'
 import { toEnDigits } from './format'
+
+export type { LeadType } from './lead-types'
 
 export const MOBILE_RE = /^09\d{9}$/
 
@@ -58,8 +61,6 @@ function clean_message() {
     .pipe(z.string().min(5, 'پیام خود را بنویسید.').max(2000, 'پیام بیش از حد طولانی است.'))
 }
 
-export type LeadType = 'representative' | 'partnership' | 'contact'
-
 export const leadSchemas = {
   representative: representativeSchema,
   partnership: partnershipSchema,
@@ -68,5 +69,5 @@ export const leadSchemas = {
 
 export type FormState =
   | { status: 'idle' }
-  | { status: 'success' }
+  | { status: 'success'; enquiryType?: EnquiryType }
   | { status: 'error'; message?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }

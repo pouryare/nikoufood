@@ -138,3 +138,28 @@ Products, brands, articles (including scheduled publishes), CMS page copy, artic
 Look for **IndexNow accepted URL changes** in application logs after the next legitimate publication. A 200 or 202 response indicates reception, and 202 means ownership validation is pending. If a submission fails, inspect the failed `indexNowSubmit` job in the Payload jobs collection and the **IndexNow submission failed** log. Verify the root key URL, host and environment first. To recover, an administrator can resubmit only the affected URLs by POSTing the failed job's paths (converted to absolute apex URLs) in an IndexNow JSON request using the documented key, host and `urlList`, or requeue its original input using Payload's Local API. Avoid creating fake publication changes to trigger recovery. See [IndexNow documentation](https://www.indexnow.org/documentation) for status codes and payload format. No bulk initial submission is made.
 
 Run the focused tests locally with `pnpm exec tsx --test tests/indexnow.test.ts`. The optional database integration check uses a fresh migrated PostgreSQL database named `nikou_indexnow` on 127.0.0.1. Set `INDEXNOW_TEST_DATABASE_URL` to that disposable database and run `pnpm exec tsx tests/indexnow.integration.ts`. It runs the actual Payload scheduling and submission tasks with a mocked IndexNow endpoint.
+
+### GA4 conversion measurement
+
+In Site Settings, keep analytics enabled with the existing direct Google Analytics measurement ID (`G-T0ZVYKE9LV`), and leave the GTM field empty. Visitor analytics requires an affirmative consent choice; declining or withdrawing consent disables the direct GA4 tag and first-party browser telemetry. Existing stored consent choices continue to work. The CMS's anonymous aggregate count of successfully saved leads remains independent of GA4 consent.
+
+GA4 receives these explicit events:
+
+| Event | Meaning | Additional event parameter |
+| --- | --- | --- |
+| `generate_lead` | A newly created CMS lead | `enquiry_type`: `quotation` for partnership, `representation` for an agency application, or `general` for a contact enquiry |
+| `phone_click` | A deliberate telephone-link click | None |
+| `whatsapp_click` | A deliberate WhatsApp-link click | None |
+
+A validation error, honeypot response, rate-limited request or duplicate acknowledgement carries no conversion metadata. The successful lead action dispatches its conversion once, only when consent exists at submission and is still granted when the result arrives. No lead ID, phone number, message, names, email, or clicked destination is sent with these events. Explicit page-location and referrer parameters omit query strings and fragments; this also omits query-based campaign attribution from those URLs. Advertising signals stay disabled.
+
+After deployment, open the existing GA4 property:
+
+1. Go to **Admin → Data display → Events**. Mark `generate_lead` as a key event, or create a key event with that exact name before the first submission arrives. Keep `phone_click` and `whatsapp_click` as ordinary events.
+2. In **Admin → Data display → Custom definitions**, create an event-scoped custom dimension named Enquiry type with event parameter `enquiry_type`.
+3. Review the web data stream's **Enhanced measurement** settings. Disable automatic **Form interactions**, **Outbound clicks** and **Site search** for this site so Google's automatic events cannot capture enquiry form URLs, contact-link destinations or search/query values. Preserve the existing data-redaction settings. Review automatic history-based page views and the configured query-parameter redaction for any sensitive URL parameters. These stream-level settings are administered in GA4.
+4. With Google Tag Assistant or the browser's Network panel, verify that analytics is absent before consent and after denial. After consent, verify a real new lead produces one `generate_lead` with the correct enquiry category, and a deliberate contact-link click produces only its intent event. Check **Realtime** or **DebugView** and the CMS lead inbox. Do not send dummy enquiries on production just to generate conversions.
+
+Google's documentation covers [marking events as key events](https://support.google.com/analytics/answer/13128484), [custom dimensions](https://support.google.com/analytics/answer/14240153), and [data redaction](https://support.google.com/analytics/answer/13544947).
+
+Run `pnpm exec tsx --test tests/ga4.test.ts` for consent, routing and payload tests. The disposable PostgreSQL integration check uses a fresh migrated local database named `nikou_ga4` on 127.0.0.1; set `GA4_TEST_DATABASE_URL` to that database and run `pnpm exec tsx tests/ga4.integration.ts`. It verifies real lead creation, concurrency, first-party counters, and failure handling without sending real GA4 events or email.

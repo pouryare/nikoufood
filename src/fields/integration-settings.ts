@@ -38,6 +38,7 @@ export const integrationSettings: Field = {
           admin: { description: 'با خاموش‌کردن این گزینه، تگ‌های آمارگیری بارگیری نمی‌شوند. تگ‌های تأیید مالکیت فعال می‌مانند.' },
         }),
         checkbox('requireConsent', 'پیش از آمارگیری از بازدیدکننده اجازه بگیرید', true, {
+          admin: { hidden: true },
           access: { update: adminOnly, read: adminOnly },
         }),
         idField('googleAnalytics', 'Google Analytics 4', 'شناسهٔ Measurement ID با پیشوند G-. اگر GTM فعال باشد، GA4 را در کانتینر GTM تنظیم کنید.'),

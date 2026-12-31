@@ -5,7 +5,6 @@ export type AnalyticsTags = {
   googleAnalytics?: string
   googleTagManager?: string
   microsoftClarity?: string
-  requireConsent: boolean
 }
 
 type Settings = SiteSetting['integrations']
@@ -31,5 +30,5 @@ export function analyticsTags(settings: Settings): AnalyticsTags | undefined {
   const googleTagManager = validIntegrationId('googleTagManager', settings.googleTagManager)
   const googleAnalytics = googleTagManager ? undefined : validIntegrationId('googleAnalytics', settings.googleAnalytics)
   const microsoftClarity = validIntegrationId('microsoftClarity', settings.microsoftClarity)
-  return { googleTagManager, googleAnalytics, microsoftClarity, requireConsent: settings.requireConsent !== false }
+  return { googleTagManager, googleAnalytics, microsoftClarity }
 }

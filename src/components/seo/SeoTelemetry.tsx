@@ -1,13 +1,14 @@
 'use client'
 
+import { analyticsAllowed, contactIntent, trackGa4 } from '@/lib/analytics'
 import { useEffect } from 'react'
 import { useReportWebVitals } from 'next/web-vitals'
 
 function emit(metric: string, value = 1) {
-  if (typeof navigator === 'undefined') return
+  if (typeof navigator === 'undefined' || !analyticsAllowed()) return
   const path = location.pathname.replace(/\/$/, '') || '/'
   const data = JSON.stringify({ metric, value, path, device: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop' })
-  navigator.sendBeacon('/api/seo-metric', new Blob([data], { type: 'application/json' }))
+  navigator.sendBeacon?.('/api/seo-metric', new Blob([data], { type: 'application/json' }))
 }
 
 const sentVitals = new Set<string>()
@@ -26,8 +27,10 @@ export function SeoTelemetry() {
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return
       const anchor = event.target.closest('a')
-      if (anchor?.protocol === 'tel:') emit('phone')
-      if (anchor && ['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(anchor.hostname)) emit('whatsapp')
+      const intent = anchor && contactIntent(anchor)
+      if (!intent) return
+      emit(intent)
+      if (event.isTrusted) trackGa4({ name: intent === 'phone' ? 'phone_click' : 'whatsapp_click' })
     }
     document.addEventListener('click', click, { capture: true })
     return () => document.removeEventListener('click', click, { capture: true })
